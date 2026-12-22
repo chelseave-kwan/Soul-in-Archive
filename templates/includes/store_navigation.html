@@ -1,0 +1,29 @@
+<nav class="main-nav desktop-store-nav" aria-label="{% if language == 'en' %}Main navigation{% else %}主要導覽{% endif %}">
+  <a href="{% url 'home' %}">{% if language == 'en' %}Home{% else %}首頁{% endif %}</a>
+  <a href="{% url 'product_list' %}?new=1">{% if language == 'en' %}New Arrivals{% else %}新品上市{% endif %}</a>
+  <details class="nav-dropdown">
+    <summary>{% if language == 'en' %}Categories{% else %}商品分類{% endif %}</summary>
+    <div class="nav-dropdown-menu">
+      {% for category in navigation_categories %}{% include 'includes/category_nav_link.html' with category=category %}{% endfor %}
+    </div>
+  </details>
+  <a href="{% url 'product_list' %}?sale=1">{% if language == 'en' %}Sale{% else %}特價{% endif %}</a>
+  <a href="{% url 'product_list' %}#catalog-search">{% if language == 'en' %}Search{% else %}搜尋{% endif %}</a>
+  <a href="{% url 'guide' %}">{% if language == 'en' %}Guide{% else %}購物指南{% endif %}</a>
+  <a class="nav-track-link" href="{% url 'order_lookup' %}">{% if language == 'en' %}Track Order{% else %}查詢訂單{% endif %}</a>
+</nav>
+<details class="mobile-nav">
+  <summary><span class="mobile-nav-icon" aria-hidden="true"><i></i><i></i><i></i></span><span>{% if language == 'en' %}Menu{% else %}選單{% endif %}</span></summary>
+  <div class="mobile-nav-panel">
+    <a href="{% url 'home' %}">{% if language == 'en' %}Home{% else %}首頁{% endif %}</a>
+    <a href="{% url 'product_list' %}?new=1">{% if language == 'en' %}New Arrivals{% else %}新品上市{% endif %}</a>
+    <details class="mobile-nav-category">
+      <summary>{% if language == 'en' %}Categories{% else %}商品分類{% endif %}</summary>
+      <div>{% for category in navigation_categories %}{% include 'includes/category_nav_link.html' with category=category %}{% endfor %}</div>
+    </details>
+    <a href="{% url 'product_list' %}?sale=1">{% if language == 'en' %}Sale{% else %}特價{% endif %}</a>
+    <a href="{% url 'product_list' %}#catalog-search">{% if language == 'en' %}Search{% else %}搜尋{% endif %}</a>
+    <a href="{% url 'guide' %}">{% if language == 'en' %}Guide{% else %}購物指南{% endif %}</a>
+    <a href="{% url 'order_lookup' %}">{% if language == 'en' %}Track Order{% else %}查詢訂單{% endif %}</a>
+  </div>
+</details>

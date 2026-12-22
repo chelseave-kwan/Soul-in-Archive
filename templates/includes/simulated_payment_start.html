@@ -1,0 +1,33 @@
+{% if order.payment_status == 'unpaid' or order.payment_status == 'failed' %}
+  {% if order.status != 'cancelled' %}
+    <section class="simulated-payment-callout" aria-labelledby="payment-mode-title">
+      <p class="eyebrow">{% if language == 'en' %}PAYMENT OPTIONS{% else %}付款方式{% endif %}</p>
+      <h2 id="payment-mode-title">{% if language == 'en' %}Payment Mode Notice{% else %}付款模式說明{% endif %}</h2>
+      <p class="payment-mode-notice">{% if language == 'en' %}This store is currently using simulated payments for demonstration purposes. No real money will be charged.{% else %}本商店目前使用示範用的模擬付款，不會收取任何真實款項。{% endif %}</p>
+      <div class="payment-choice-grid">
+        <div class="payment-choice payment-choice-active">
+          <p class="payment-choice-label">{% if language == 'en' %}Option A · Demo{% else %}選項 A · 示範{% endif %}</p>
+          <h3>{% if language == 'en' %}Continue with Simulated Payment{% else %}繼續使用模擬付款{% endif %}</h3>
+          <p>{% if language == 'en' %}Practice the checkout flow. This will not charge a card or transfer money.{% else %}體驗結帳流程，不會刷卡或轉出款項。{% endif %}</p>
+      <form method="post" action="{% url 'payment_start' order.order_number %}" class="checkout-form">
+        {% csrf_token %}
+        <label class="form-field"><span>{% if language == 'en' %}Test payment method{% else %}測試付款方式{% endif %}</span>
+          <select name="method" required>
+            <option value="credit_card">{% if language == 'en' %}Credit card{% else %}信用卡{% endif %}</option>
+            <option value="atm_transfer">{% if language == 'en' %}ATM transfer{% else %}ATM 轉帳{% endif %}</option>
+            <option value="convenience_store">{% if language == 'en' %}Convenience store code{% else %}超商代碼{% endif %}</option>
+          </select>
+        </label>
+        <button class="button button-dark" type="submit">{% if language == 'en' %}Continue with Simulated Payment{% else %}繼續模擬付款{% endif %}<span aria-hidden="true">↗</span></button>
+      </form>
+        </div>
+        <div class="payment-choice payment-choice-unavailable" aria-label="{% if language == 'en' %}Real payment currently unavailable{% else %}真實付款目前尚未提供{% endif %}">
+          <p class="payment-choice-label">{% if language == 'en' %}Option B · Real payment{% else %}選項 B · 真實付款{% endif %}</p>
+          <h3>{% if language == 'en' %}Currently Unavailable{% else %}目前尚未提供{% endif %}</h3>
+          <p>{% if language == 'en' %}A verified payment provider is not connected yet. Real card, ATM, and convenience store payments are coming later.{% else %}目前尚未連接並驗證金流服務。信用卡、ATM 與超商真實付款將於日後提供。{% endif %}</p>
+          <span class="payment-unavailable-badge">{% if language == 'en' %}Coming Soon{% else %}即將推出{% endif %}</span>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+{% endif %}

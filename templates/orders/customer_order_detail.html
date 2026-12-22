@@ -1,0 +1,50 @@
+{% load static tz %}
+<!doctype html>
+<html lang="{% if language == 'en' %}en{% else %}zh-Hant{% endif %}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if language == 'en' %}Your order{% else %}訂單資訊{% endif %} | {{ store_settings.store_name|default:'Soul in Archive' }}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/brand/soul-in-archive-mark.svg' %}"><link rel="stylesheet" href="{% static 'css/style.css' %}?v=17">
+  {% include 'includes/store_theme.html' %}
+</head>
+<body>
+  <div class="announcement">{% if language == 'en' %}A little update on your {{ store_settings.store_name|default:'Soul in Archive' }} order{% else %}{{ store_settings.store_name|default:'Soul in Archive' }} 訂單進度{% endif %}</div>
+  <header class="site-header">{% include 'includes/store_brand.html' with brand_class='brand' %}{% include 'includes/store_navigation.html' %}<div class="header-actions">{% include 'includes/language_switch.html' %}{% include 'includes/account_access.html' %}{% include 'includes/cart_header_link.html' %}</div></header>
+  <main class="customer-order-page">
+    <div class="cart-heading"><p class="eyebrow">{% if language == 'en' %}ORDER UPDATE{% else %}訂單進度{% endif %}</p><h1>{% if language == 'en' %}Your order{% else %}訂單資訊{% endif %}</h1><p>{{ order.order_number }}</p></div>
+    {% include 'includes/archive_callout.html' with character=mascot_characters.mimi pose_src='images/mascots/cropped/mimi_skretch.png' archive_index='07' note_en='Your latest order details' note_zh='你的訂單進度' %}
+    <section class="customer-order-card">
+      <div class="customer-order-status"><div><span>{% if language == 'en' %}Order status{% else %}訂單狀態{% endif %}</span><strong>{{ status_label }}</strong></div><div><span>{% if language == 'en' %}Payment status{% else %}付款狀態{% endif %}</span><strong>{{ payment_status_label }}</strong></div><div><span>{% if language == 'en' %}Placed{% else %}下單時間{% endif %}</span><strong>{{ order.created_at|date:'Y-m-d H:i' }}</strong></div></div>
+      {% if latest_payment.provider == 'simulated' and latest_payment.status == 'paid' %}
+        <section class="simulation-confirmation" aria-labelledby="simulation-confirmation-title">
+          <p class="eyebrow">{% if language == 'en' %}DEMO PAYMENT CONFIRMED{% else %}模擬付款已確認{% endif %}</p>
+          <h2 id="simulation-confirmation-title">{% if language == 'en' %}THIS IS ONLY A SIMULATION{% else %}這只是模擬付款{% endif %}</h2>
+          <p>{% if language == 'en' %}No real charge was made. This demo is not connected to a bank, store, card network, ECPay, or NewebPay.{% else %}沒有收取任何真實款項。本示範未連接銀行、超商、信用卡網路、綠界或藍新。{% endif %}</p>
+          {% if latest_payment.method == 'convenience_store' %}
+            <dl class="payment-facts"><div><dt>{% if language == 'en' %}Selected store{% else %}所選超商{% endif %}</dt><dd>{{ latest_payment.get_simulated_store_display }}</dd></div><div><dt>{% if language == 'en' %}Demo payment code{% else %}模擬繳費代碼{% endif %}</dt><dd id="simulation-reference">{{ latest_payment.simulation_reference }}</dd></div>{% if latest_payment.simulation_due_at %}<div><dt>{% if language == 'en' %}Simulated due date{% else %}模擬繳費期限{% endif %}</dt><dd>{{ latest_payment.simulation_due_at|localtime|date:'Y-m-d H:i' }}</dd></div>{% endif %}</dl>
+            <button class="button button-outline simulation-copy-button" type="button" data-copy-target="simulation-reference">{% if language == 'en' %}Copy demo code{% else %}複製模擬代碼{% endif %}</button><span class="simulation-copy-status" aria-live="polite"></span>
+          {% elif latest_payment.method == 'atm_transfer' %}
+            <div class="demo-transfer-steps"><h3>{% if language == 'en' %}ATM transfer demo steps{% else %}ATM 模擬轉帳步驟{% endif %}</h3><ol>{% if language == 'en' %}<li>Choose “bank transfer” at an ATM or in a banking app.</li><li>Enter the bank code and demo virtual account shown below.</li><li>Confirm the amount. Do not send any real transfer.</li>{% else %}<li>在 ATM 或銀行 App 選擇「轉帳」。</li><li>輸入下方銀行代碼與模擬虛擬帳號。</li><li>確認金額即可；請勿實際匯款。</li>{% endif %}</ol></div>
+            <dl class="payment-facts"><div><dt>{% if language == 'en' %}Demo bank{% else %}模擬銀行{% endif %}</dt><dd>{{ latest_payment.get_simulated_bank_code_display }}</dd></div><div><dt>{% if language == 'en' %}Bank code{% else %}銀行代碼{% endif %}</dt><dd>{{ latest_payment.simulated_bank_code }}</dd></div><div><dt>{% if language == 'en' %}Demo virtual account{% else %}模擬虛擬帳號{% endif %}</dt><dd id="simulation-reference">{{ latest_payment.simulation_reference }}</dd></div>{% if latest_payment.simulation_due_at %}<div><dt>{% if language == 'en' %}Simulated due date{% else %}模擬繳費期限{% endif %}</dt><dd>{{ latest_payment.simulation_due_at|localtime|date:'Y-m-d H:i' }}</dd></div>{% endif %}</dl>
+            <button class="button button-outline simulation-copy-button" type="button" data-copy-target="simulation-reference">{% if language == 'en' %}Copy demo account{% else %}複製模擬帳號{% endif %}</button><span class="simulation-copy-status" aria-live="polite"></span>
+          {% else %}
+            <p>{% if language == 'en' %}The simulated card form was accepted. Card details were not saved.{% else %}模擬信用卡表單已送出，卡片資料未儲存。{% endif %}</p>
+          {% endif %}
+        </section>
+      {% endif %}
+      <div class="confirmation-lines">{% for item in order.items.all %}<div><span>{% if language == 'en' %}{{ item.product_name_en }}{% else %}{{ item.product_name_zh }}{% endif %} × {{ item.quantity }}{% if item.size %}<small> · {{ item.size }}</small>{% endif %}{% if item.color %}<small> · {{ item.color }}</small>{% endif %}</span><strong>NT$ {{ item.line_total|floatformat:0 }}</strong></div>{% endfor %}</div>
+      <div class="confirmation-total"><span>{% if language == 'en' %}Subtotal{% else %}商品小計{% endif %}</span><strong>NT$ {{ order.subtotal|floatformat:0 }}</strong></div>
+      <div class="confirmation-total"><span>{% if language == 'en' %}Shipping · {% if order.shipping_method == 'home_delivery' %}Home delivery{% elif order.shipping_method == 'convenience_store' %}Convenience store pickup{% else %}Not recorded{% endif %}{% else %}運費 · {% if order.shipping_method == 'home_delivery' %}宅配{% elif order.shipping_method == 'convenience_store' %}超商取貨{% else %}未記錄{% endif %}{% endif %}</span><strong>NT$ {{ order.shipping_fee|floatformat:0 }}</strong></div>
+      {% include 'includes/order_discount.html' %}
+      <div class="confirmation-total"><span>{% if language == 'en' %}Total{% else %}訂單總額{% endif %}</span><strong>NT$ {{ order.total_amount|floatformat:0 }}</strong></div>
+      <div class="customer-order-contact"><h2>{% if language == 'en' %}Shipping information{% else %}收件資訊{% endif %}</h2><p><strong>{{ order.customer_name }}</strong></p><p>{{ order.email }}</p><p>{{ order.phone }}</p><p>{{ order.shipping_address|linebreaksbr }}</p>{% if order.shipping_location_type %}<p>{% if language == 'en' %}Location type{% else %}地點類型{% endif %}: {{ order.get_shipping_location_type_display }}</p>{% endif %}{% if order.shipping_delivery_note %}<p>{% if language == 'en' %}Delivery note{% else %}配送備註{% endif %}: {{ order.shipping_delivery_note }}</p>{% endif %}</div>
+      {% if order.tracking_number %}<div class="tracking-information"><span>{% if language == 'en' %}Shipping tracking{% else %}物流追蹤{% endif %}</span><strong>{% if order.shipping_carrier %}{{ order.shipping_carrier }} · {% endif %}{{ order.tracking_number }}</strong>{% if order.shipped_at %}<small>{% if language == 'en' %}Shipped{% else %}寄出時間{% endif %}: {{ order.shipped_at|date:'Y-m-d H:i' }}</small>{% endif %}</div>{% endif %}
+      <p class="privacy-note">{% if language == 'en' %}Online payment is simulated for development only. No real payment provider is connected.{% else %}目前線上付款僅供開發測試，未連接真實付款服務。{% endif %}</p>
+    </section>
+    {% include 'includes/simulated_payment_start.html' %}
+    <p class="lookup-back"><a href="{% url 'order_lookup' %}">{% if language == 'en' %}Look up another order{% else %}查詢其他訂單{% endif %}</a></p>
+  </main>
+  {% include 'includes/store_footer.html' %}
+  {% if latest_payment.provider == 'simulated' and latest_payment.status == 'paid' and latest_payment.simulation_reference %}<script src="{% static 'js/simulation-copy.js' %}" defer></script>{% endif %}
+</body>
+</html>

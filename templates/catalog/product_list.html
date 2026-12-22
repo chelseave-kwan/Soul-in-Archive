@@ -1,0 +1,74 @@
+{% load static %}
+<!doctype html>
+<html lang="{% if language == 'en' %}en{% else %}zh-Hant{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if language == 'en' %}Shop the collection{% else %}全部商品{% endif %} | {{ store_settings.store_name|default:'Soul in Archive' }}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/brand/soul-in-archive-mark.svg' %}"><link rel="stylesheet" href="{% static 'css/style.css' %}?v=17">
+  <meta name="description" content="{% if language == 'en' %}Browse thoughtfully selected clothing and accessories at Soul in Archive.{% else %}瀏覽 Soul in Archive 細心挑選的服飾與配件。{% endif %}">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  {% include 'includes/store_theme.html' %}
+</head>
+<body>
+  <div class="announcement">{% if language == 'en' %}A little softness for every day · Complimentary shipping over NT$2,000{% else %}為日常添一點溫柔 · 消費滿 NT$2,000 即享免運{% endif %}</div>
+  <header class="site-header">
+    {% include 'includes/store_brand.html' with brand_class='brand' %}
+    {% include 'includes/store_navigation.html' %}
+    <div class="header-actions">{% include 'includes/language_switch.html' %}{% include 'includes/account_access.html' %}<a class="bag-link" href="{% url 'cart' %}" aria-label="{% if language == 'en' %}Shopping cart, {{ cart_item_count }} items{% else %}購物車，共 {{ cart_item_count }} 件商品{% endif %}"><span class="cart-icon-wrap">{% include 'includes/shopping_cart_icon.html' %}{% if cart_item_count %}<span class="cart-count">{{ cart_item_count }}</span>{% endif %}</span><span class="bag-label">{% if language == 'en' %}Cart{% else %}購物車{% endif %}{% if cart_item_count %} · {{ cart_item_count }}{% endif %}</span></a></div>
+  </header>
+
+  <main class="catalog-page">
+    <div class="catalog-heading"><p class="eyebrow">{% if language == 'en' %}THE SOUL IN ARCHIVE EDIT{% else %}Soul in Archive 精選{% endif %}</p><h1>{% if language == 'en' %}Pieces to make your own{% else %}挑選你的日常衣著{% endif %}</h1><p>{% if language == 'en' %}A considered collection for your everyday.{% else %}為日常精心挑選的服裝與配件。{% endif %}</p></div>
+
+    <form class="catalog-filters" method="get" action="{% url 'product_list' %}">
+      <input type="hidden" name="lang" value="{{ language }}">
+      <div class="search-field" id="catalog-search">
+        <label class="sr-only" for="catalog-search-input">{% if language == 'en' %}Search products{% else %}搜尋商品{% endif %}</label>
+        <span class="search-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></span>
+        <input id="catalog-search-input" type="search" name="q" value="{{ search_text }}" placeholder="{% if language == 'en' %}Search by name, code, category…{% else %}搜尋名稱、編號或分類…{% endif %}" autocomplete="off" aria-autocomplete="list" aria-controls="product-search-suggestions" aria-expanded="false" data-suggestions-url="{% url 'product_suggestions' %}" data-language="{{ language }}">
+        <button class="search-clear" type="button" aria-label="{% if language == 'en' %}Clear search{% else %}清除搜尋{% endif %}" {% if not search_text %}hidden{% endif %}><span aria-hidden="true">×</span></button>
+        <ul class="search-suggestions" id="product-search-suggestions" role="listbox" hidden></ul>
+      </div>
+      <fieldset class="category-filter">
+        <legend>{% if language == 'en' %}Category{% else %}分類{% endif %}</legend>
+        <div class="category-filter-options">
+          <label class="category-filter-option"><input type="radio" name="category" value="" {% if not selected_category %}checked{% endif %}><span>{% if language == 'en' %}All categories{% else %}所有分類{% endif %}</span></label>
+          {% for category in categories %}
+            <label class="category-filter-option">
+              <input type="radio" name="category" value="{{ category.slug }}" {% if selected_category == category.slug %}checked{% endif %}>
+              {% include 'includes/category_icon.html' with category=category %}
+              <span>{% if language == 'en' %}{{ category.name_en }}{% else %}{{ category.name_zh }}{% endif %}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <label class="filter-control"><span>{% if language == 'en' %}Sort by{% else %}排序方式{% endif %}</span><select name="sort"><option value="newest" {% if sort == 'newest' %}selected{% endif %}>{% if language == 'en' %}Newest{% else %}最新上架{% endif %}</option><option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>{% if language == 'en' %}Price: low to high{% else %}價格由低至高{% endif %}</option><option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>{% if language == 'en' %}Price: high to low{% else %}價格由高至低{% endif %}</option><option value="name" {% if sort == 'name' %}selected{% endif %}>{% if language == 'en' %}Name{% else %}名稱{% endif %}</option></select></label>
+      <label class="price-filter"><span>{% if language == 'en' %}Min price (NT$){% else %}最低價格（NT$）{% endif %}</span><input type="number" name="min_price" min="0" step="1" value="{{ min_price }}"></label>
+      <label class="price-filter"><span>{% if language == 'en' %}Max price (NT$){% else %}最高價格（NT$）{% endif %}</span><input type="number" name="max_price" min="0" step="1" value="{{ max_price }}"></label>
+      <label class="check-filter"><input type="checkbox" name="sale" value="1" {% if sale_only %}checked{% endif %}><span>{% if language == 'en' %}On sale{% else %}特價商品{% endif %}</span></label>
+      <label class="check-filter"><input type="checkbox" name="new" value="1" {% if new_only %}checked{% endif %}><span>{% if language == 'en' %}New arrivals{% else %}新品{% endif %}</span></label>
+      <button class="filter-submit" type="submit">{% if language == 'en' %}Apply{% else %}套用篩選{% endif %}</button>
+    </form>
+
+    <div class="catalog-results-heading"><span>{% if language == 'en' %}{{ result_count }} pieces{% else %}{{ result_count }} 件商品{% endif %}</span><a href="{% url 'product_list' %}">{% if language == 'en' %}Clear filters{% else %}清除篩選{% endif %}</a></div>
+    <div class="product-grid catalog-product-grid">
+      {% for product in products %}
+        <article class="product-card"><a class="product-card-link" href="{% url 'product_detail' product.slug %}">
+          <div class="product-art product-art-{{ forloop.counter }}">
+            {% with image=product.images.all|first %}{% if image %}<img class="product-photo" src="{{ image.image.url }}" alt="{% if language == 'en' %}{{ image.alt_text_en|default:product.name_en }}{% else %}{{ image.alt_text_zh|default:product.name_zh }}{% endif %}">{% else %}<span class="product-art-mark">SIA</span>{% endif %}{% endwith %}
+            {% if not product.stock_quantity %}<span class="product-badge">{% if language == 'en' %}SOLD OUT{% else %}已售完{% endif %}</span>{% elif product.is_new_arrival %}<span class="product-badge">{% if language == 'en' %}NEW{% else %}新品{% endif %}</span>{% elif product.sale_price %}<span class="product-badge">{% if language == 'en' %}SALE{% else %}特價{% endif %}</span>{% endif %}
+          </div>
+          <div class="product-meta"><div><h3>{% if language == 'en' %}{{ product.name_en }}{% else %}{{ product.name_zh }}{% endif %}</h3><p>{% if language == 'en' %}{{ product.category.name_en }}{% else %}{{ product.category.name_zh }}{% endif %}</p></div><span class="product-price">{% if product.sale_price %}<del>NT$ {{ product.price|floatformat:0 }}</del> NT$ {{ product.sale_price|floatformat:0 }}{% else %}NT$ {{ product.price|floatformat:0 }}{% endif %}</span></div>
+            </a>
+            {% include 'includes/color_swatches.html' with compact=True %}
+          </article>
+      {% empty %}
+        <div class="empty-products">{% include 'includes/mascot_group.html' with group_class='empty-mascot' lineup_src='images/mascots/official-mascot-lineup.jpg' %}<p>{% if language == 'en' %}No pieces found just yet.{% else %}目前找不到符合條件的商品。{% endif %}</p><span>{% if language == 'en' %}Try another search or clear your filters.{% else %}請嘗試其他搜尋字詞，或清除篩選條件。{% endif %}</span></div>
+      {% endfor %}
+    </div>
+  </main>
+  {% include 'includes/store_footer.html' %}
+  <script src="{% static 'js/product-search.js' %}" defer></script>
+</body>
+</html>

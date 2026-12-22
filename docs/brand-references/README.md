@@ -1,0 +1,1 @@
+These full-size PNGs are original mascot reference copies kept for future artwork edits. They are stored outside `static/` so `collectstatic` does not send multi-megabyte source files to every deployment. The website uses smaller optimized display images in `static/images/mascots/`.

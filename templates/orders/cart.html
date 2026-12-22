@@ -1,0 +1,58 @@
+{% load static %}
+<!doctype html>
+<html lang="{% if language == 'en' %}en{% else %}zh-Hant{% endif %}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if language == 'en' %}Shopping bag{% else %}購物袋{% endif %} | {{ store_settings.store_name|default:'Soul in Archive' }}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/brand/soul-in-archive-mark.svg' %}"><link rel="stylesheet" href="{% static 'css/style.css' %}?v=17">
+  {% include 'includes/store_theme.html' %}
+</head>
+<body>
+  <div class="announcement">{% if language == 'en' %}A little softness for every day · Complimentary shipping over NT$2,000{% else %}為日常添一點溫柔 · 消費滿 NT$2,000 即享免運{% endif %}</div>
+  <header class="site-header">
+    {% include 'includes/store_brand.html' with brand_class='brand' %}
+    {% include 'includes/store_navigation.html' %}
+    <div class="header-actions">{% include 'includes/language_switch.html' %}{% include 'includes/account_access.html' %}<a class="bag-link current-cart-link" href="{% url 'cart' %}" aria-current="page" aria-label="{% if language == 'en' %}Shopping cart, {{ cart_item_count }} items{% else %}購物車，共 {{ cart_item_count }} 件商品{% endif %}"><span class="cart-icon-wrap">{% include 'includes/shopping_cart_icon.html' %}{% if cart_item_count %}<span class="cart-count">{{ cart_item_count }}</span>{% endif %}</span><span class="bag-label">{% if language == 'en' %}Cart{% else %}購物車{% endif %} · {{ cart_item_count }}</span></a></div>
+  </header>
+  <main class="cart-page">
+    <div class="cart-heading"><p class="eyebrow">{% if language == 'en' %}YOUR LITTLE SELECTION{% else %}你的精心挑選{% endif %}</p><h1><span class="cart-title-icon">{% include 'includes/shopping_cart_icon.html' %}</span>{% if language == 'en' %}Your shopping cart{% else %}我的購物車{% endif %}</h1><p>{% if language == 'en' %}{{ cart_item_count }} {% if cart_item_count == 1 %}item{% else %}items{% endif %} chosen with care{% else %}已挑選 {{ cart_item_count }} 件商品{% endif %}</p></div>
+    {% if messages %}<div class="message-list">{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+    {% if cart_items %}
+      <div class="cart-layout">
+        <section class="cart-items" aria-label="{% if language == 'en' %}Items in your bag{% else %}購物袋商品{% endif %}">
+          {% for item in cart_items %}
+            <article class="cart-row">
+              <a class="cart-thumbnail" href="{% if item.product %}{% url 'product_detail' item.product.slug %}{% else %}{% url 'product_list' %}{% endif %}">
+                {% if item.product %}{% with image=item.product.images.all|first %}{% if image %}<img src="{{ image.image.url }}" alt="">{% else %}<span>SIA</span>{% endif %}{% endwith %}{% else %}<span>SIA</span>{% endif %}
+              </a>
+              <div class="cart-item-info">
+                <h2>{% if language == 'en' %}{{ item.name_en }}{% else %}{{ item.name_zh }}{% endif %}</h2>
+                {% if item.product %}<p>{% if language == 'en' %}{{ item.product.category.name_en }}{% else %}{{ item.product.category.name_zh }}{% endif %}</p>{% endif %}
+                {% if item.size %}<p>{% if language == 'en' %}Size{% else %}尺寸{% endif %}: {{ item.size }}</p>{% endif %}
+                {% if item.color %}<p>{% if language == 'en' %}Color{% else %}顏色{% endif %}: {{ item.color }}</p>{% endif %}
+                {% if not item.available %}<p class="unavailable-note">{% if language == 'en' %}Stock is no longer available. Remove this item to continue.{% else %}此商品庫存不足，請移除此商品後繼續。{% endif %}</p>{% endif %}
+                <p class="cart-unit-price">NT$ {{ item.unit_price|floatformat:0 }} {% if language == 'en' %}each{% else %}／件{% endif %}</p>
+                <div class="cart-row-actions">
+                  {% if item.available %}<form class="quantity-update-form" method="post" action="{% url 'cart_update' %}">{% csrf_token %}<input type="hidden" name="cart_key" value="{{ item.key }}"><label class="sr-only" for="quantity-{{ forloop.counter }}">{% if language == 'en' %}Quantity{% else %}數量{% endif %}</label><input id="quantity-{{ forloop.counter }}" type="number" name="quantity" min="1" max="{{ item.product.stock_quantity }}" value="{{ item.quantity }}"><button type="submit">{% if language == 'en' %}Update{% else %}更新{% endif %}</button></form>{% endif %}
+                  <form method="post" action="{% url 'cart_remove' item.key %}">{% csrf_token %}<button class="remove-button" type="submit">{% if language == 'en' %}Remove{% else %}移除{% endif %}</button></form>
+                </div>
+              </div>
+              <strong class="cart-line-total">NT$ {{ item.line_total|floatformat:0 }}</strong>
+            </article>
+          {% endfor %}
+        </section>
+        <aside class="cart-summary">
+          <h2>{% if language == 'en' %}Order summary{% else %}訂單摘要{% endif %}</h2>
+          <div><span>{% if language == 'en' %}Subtotal{% else %}商品小計{% endif %}</span><strong>NT$ {{ subtotal|floatformat:0 }}</strong></div>
+          <p>{% if language == 'en' %}Shipping and payment details will be confirmed in the next step.{% else %}運送與付款資訊將於下一步確認。{% endif %}</p>
+          {% if cart_items %}<a class="button button-dark checkout-button" href="{% url 'checkout' %}">{% if language == 'en' %}Continue to checkout{% else %}前往結帳{% endif %}<span aria-hidden="true">↗</span></a>{% endif %}
+          <a class="summary-back-link" href="{% url 'product_list' %}">{% if language == 'en' %}Continue shopping{% else %}繼續選購{% endif %}</a>
+        </aside>
+      </div>
+    {% else %}
+      <div class="cart-empty">{% include 'includes/mascot_pose.html' with character=mascot_characters.rue mascot_class='cart-empty-mascot' pose_src='images/mascots/cropped/noa_waiting.png' %}{% if mascot_characters.rue.is_active %}<p class="cart-mascot-note">{% if language == 'en' %}{{ mascot_characters.rue.name|default:"Rue" }} is saving a little space for you{% else %}{{ mascot_characters.rue.name|default:"Rue" }} 正為你留一個小小位置{% endif %}</p>{% endif %}<h2>{% if language == 'en' %}Your bag is waiting for something lovely.{% else %}購物袋還是空的，去看看喜歡的單品吧。{% endif %}</h2><a class="button button-dark" href="{% url 'product_list' %}">{% if language == 'en' %}Explore pieces{% else %}探索商品{% endif %}<span aria-hidden="true">↗</span></a></div>
+    {% endif %}
+  </main>
+  {% include 'includes/store_footer.html' %}
+</body>
+</html>

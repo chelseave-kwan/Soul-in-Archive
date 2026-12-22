@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 270" role="img" aria-labelledby="title desc">
+  <title id="title">Noa the rabbit</title><desc id="desc">A curious little rabbit with a soft ribbon and archive book.</desc>
+  <ellipse cx="120" cy="249" rx="65" ry="9" fill="#8f6d60" opacity=".12"/>
+  <path d="M84 67c-16-34-12-62 1-63 14-1 25 27 28 59m18 1c3-39 16-62 29-58 13 4 11 32-5 66" fill="#f0ded0" stroke="#76584f" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M91 53c-7-18-7-32-3-34 7-2 14 15 18 34m35-1c5-19 12-31 18-29 5 2 1 18-8 35" fill="#c98282" opacity=".62"/>
+  <path d="M67 179c-12 15-17 37-16 58 28 16 94 16 138 0-1-24-7-46-19-60-27-20-77-19-103 2Z" fill="#e8d9c9" stroke="#76584f" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M82 191c11 10 24 15 38 15s28-5 39-15" fill="none" stroke="#c08b88" stroke-width="4" stroke-linecap="round"/>
+  <path d="M120 206v28" stroke="#c08b88" stroke-width="2" stroke-dasharray="2 5"/>
+  <path d="M54 108c0-37 27-60 66-60s66 23 66 60c0 45-25 68-66 68s-66-23-66-68Z" fill="#f5e7da" stroke="#76584f" stroke-width="3"/>
+  <path d="M81 118c3-5 9-5 12 0m54 0c3-5 9-5 12 0" fill="none" stroke="#4b3d38" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="120" cy="135" rx="22" ry="16" fill="#fff8f0"/><path d="M115 130c0-5 10-5 10 0 0 4-5 7-5 7s-5-3-5-7Z" fill="#9c6d68"/><path d="M120 138c-5 6-11 5-14 0m14 0c5 6 11 5 14 0" fill="none" stroke="#76584f" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="85" cy="138" rx="9" ry="5" fill="#c98282" opacity=".48"/><ellipse cx="155" cy="138" rx="9" ry="5" fill="#c98282" opacity=".48"/>
+  <path d="M103 75c-9-11-5-22 5-23 7 0 11 5 12 10 3-7 11-10 17-5 8 8 1 19-17 29Z" fill="#bd7e82" stroke="#76584f" stroke-width="2.5" stroke-linejoin="round"/><circle cx="120" cy="78" r="4" fill="#f7e8d7"/>
+  <path d="M151 187c15 4 24 14 24 27v18h-49v-29c0-13 10-20 25-16Z" fill="#bd8d78" stroke="#76584f" stroke-width="2.5"/><path d="M137 198h25m-25 8h25" stroke="#f4e9db" stroke-width="2" opacity=".85"/>
+</svg>

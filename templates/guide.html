@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="{% if language == 'en' %}en{% else %}zh-Hant{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if language == 'en' %}Shopping guide{% else %}購物指南{% endif %} | {{ store_settings.store_name|default:'Soul in Archive' }}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/brand/soul-in-archive-mark.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=17">
+  {% include 'includes/store_theme.html' %}
+</head>
+<body>
+  <header class="site-header">
+    {% include 'includes/store_brand.html' with brand_class='brand' %}
+    {% include 'includes/store_navigation.html' %}
+    <div class="header-actions">{% include 'includes/language_switch.html' %}{% include 'includes/account_access.html' %}{% include 'includes/cart_header_link.html' %}</div>
+  </header>
+  <main class="guide-page">
+    <div class="catalog-heading">
+      <p class="eyebrow">SOUL IN ARCHIVE</p>
+      <h1>{% if language == 'en' %}Shopping guide{% else %}購物指南{% endif %}</h1>
+      <p>{% if language == 'en' %}A quick guide to shopping and managing the store.{% else %}快速了解購物與商店管理方式。{% endif %}</p>
+    </div>
+    <section id="size-guide" class="guide-section">
+      <h2>{% if language == 'en' %}Size guide{% else %}尺寸指南{% endif %}</h2>
+      {% include 'includes/size_chart.html' %}
+    </section>
+    {% include 'includes/archive_callout.html' with character=mascot_characters.rue pose_src='images/mascots/cropped/noa_hop.png' archive_index='04' note_en='Rue’s shopping notes' note_zh='Rue 的購物筆記' %}
+    <section class="guide-section">
+      <h2>{% if language == 'en' %}Account and Taiwan addresses{% else %}會員與台灣收件地址{% endif %}</h2>
+      <p>{% if language == 'en' %}Sign in to save or edit addresses in My Account. Choose a city or county, then a district. The district postal code fills automatically. Add your street address and choose Home, Office or Building. You can also check out as a guest.{% else %}登入後可在會員專區新增或編輯地址。先選縣市，再選鄉鎮市區，系統會自動填入區域郵遞區號。接著填寫街道地址並選擇住家、辦公室或大樓。你也可以使用訪客結帳。{% endif %}</p>
+    </section>
+    <section class="guide-section">
+      <h2>{% if language == 'en' %}Cart and stock{% else %}購物車與庫存{% endif %}</h2>
+      <p>{% if language == 'en' %}Choose the available size, color and quantity on the product page. Review your bag before checkout. If stock changes, update the quantity or remove the item.{% else %}在商品頁選擇尺寸、顏色與數量。結帳前請確認購物車；若庫存變動，請調整數量或移除商品。{% endif %}</p>
+    </section>
+    <section class="guide-section">
+      <h2>{% if language == 'en' %}Simulated payments{% else %}模擬付款{% endif %}</h2>
+      <p>{% if language == 'en' %}Payment is for demonstration only. No real money is charged. Use fictional details for the simulation and never transfer money to a demo account. Check your order details for the simulated status.{% else %}付款流程僅供示範，不會收取真實款項。請使用虛構資料，勿向示範帳號匯款。可在訂單明細查看模擬付款狀態。{% endif %}</p>
+    </section>
+    <section class="guide-section">
+      <h2>{% if language == 'en' %}Store administration{% else %}商店管理{% endif %}</h2>
+      <p>{% if language == 'en' %}In Django Admin, manage categories and products, including images, sizes, colors and stock. Review orders and shipping details, and edit mascot images, messages and positions under Mascot characters.{% else %}在 Django 管理後台可管理分類與商品，包括圖片、尺寸、顏色及庫存。可查看訂單與配送資料，並在品牌角色中編輯吉祥物圖片、訊息與位置。{% endif %}</p>
+    </section>
+  </main>
+  {% include 'includes/store_footer.html' %}
+</body>
+</html>

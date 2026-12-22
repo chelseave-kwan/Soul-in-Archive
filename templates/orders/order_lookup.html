@@ -1,0 +1,27 @@
+{% load static %}
+<!doctype html>
+<html lang="{% if language == 'en' %}en{% else %}zh-Hant{% endif %}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if language == 'en' %}Track an order{% else %}查詢訂單{% endif %} | {{ store_settings.store_name|default:'Soul in Archive' }}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/brand/soul-in-archive-mark.svg' %}"><link rel="stylesheet" href="{% static 'css/style.css' %}?v=17">
+  {% include 'includes/store_theme.html' %}
+</head>
+<body>
+  <div class="announcement">{% if language == 'en' %}Here for you, every step of the way{% else %}每一份訂單，我們都用心處理{% endif %}</div>
+  <header class="site-header">{% include 'includes/store_brand.html' with brand_class='brand' %}{% include 'includes/store_navigation.html' %}<div class="header-actions">{% include 'includes/language_switch.html' %}{% include 'includes/account_access.html' %}{% include 'includes/cart_header_link.html' %}</div></header>
+  <main class="order-lookup-page">
+    <div class="cart-heading"><p class="eyebrow">{% if language == 'en' %}A LITTLE UPDATE{% else %}訂單進度{% endif %}</p><h1>{% if language == 'en' %}Find your order{% else %}查詢訂單進度{% endif %}</h1><p>{% if language == 'en' %}Enter the order number and email used at checkout.{% else %}請輸入訂單編號與結帳時使用的電子郵件。{% endif %}</p></div>
+    <section class="lookup-card">
+      <form method="post" action="{% url 'order_lookup' %}" class="checkout-form">
+        {% csrf_token %}
+        {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+        {% if form.non_field_errors %}<div class="field-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <p class="privacy-note">{% if language == 'en' %}Your order appears only when both details match the order on record.{% else %}只有訂單編號與電子郵件都符合紀錄時，才會顯示訂單資訊。{% endif %}</p>
+        <button class="button button-dark checkout-submit" type="submit">{% if language == 'en' %}Look up order{% else %}查詢訂單{% endif %}<span aria-hidden="true">↗</span></button>
+      </form>
+    </section>
+  </main>
+  {% include 'includes/store_footer.html' %}
+</body>
+</html>

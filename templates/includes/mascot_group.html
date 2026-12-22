@@ -1,0 +1,7 @@
+{% if active_mascots %}
+  <div class="mascot-group {{ group_class }}">
+    {% for character in active_mascots %}
+      {% include 'includes/mascot_image.html' with character=character mascot_class='mascot-group-image' %}
+    {% endfor %}
+  </div>
+{% endif %}

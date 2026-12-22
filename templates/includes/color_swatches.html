@@ -1,0 +1,14 @@
+{% load product_swatches %}
+{% color_swatches product.colors as swatches %}
+{% if swatches %}
+  {% if compact %}
+    <div class="color-swatches color-swatches--compact" aria-label="{% if language == 'en' %}Available colors{% else %}可選顏色{% endif %}">
+      {% for swatch in swatches|slice:":4" %}<span class="color-chip" title="{% if language == 'en' %}{{ swatch.en }}{% else %}{{ swatch.zh }}{% endif %}"><i aria-hidden="true"{% if swatch.hex %} style="--swatch: {{ swatch.hex }}"{% endif %}></i><span class="visually-hidden">{% if language == 'en' %}{{ swatch.en }}{% else %}{{ swatch.zh }}{% endif %}</span></span>{% endfor %}
+      {% if swatches|length > 4 %}<a class="swatch-more" href="{% url 'product_detail' product.slug %}" aria-label="{% if language == 'en' %}View {{ swatches|length|add:'-4' }} more colors{% else %}查看另外 {{ swatches|length|add:'-4' }} 種顏色{% endif %}">+{{ swatches|length|add:'-4' }}</a>{% endif %}
+    </div>
+  {% else %}
+    <div class="color-swatches" aria-label="{% if language == 'en' %}Available colors{% else %}可選顏色{% endif %}">
+      {% for swatch in swatches %}<span class="color-chip"><i aria-hidden="true"{% if swatch.hex %} style="--swatch: {{ swatch.hex }}"{% endif %}></i><span>{% if language == 'en' %}{{ swatch.en }}{% else %}{{ swatch.zh }}{% endif %}</span></span>{% endfor %}
+    </div>
+  {% endif %}
+{% endif %}

@@ -1,0 +1,70 @@
+{% load static %}
+<!doctype html>
+<html lang="{% if language == 'en' %}en{% else %}zh-Hant{% endif %}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if language == 'en' %}Checkout{% else %}結帳{% endif %} | {{ store_settings.store_name|default:'Soul in Archive' }}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/brand/soul-in-archive-mark.svg' %}"><link rel="stylesheet" href="{% static 'css/style.css' %}?v=17">
+  {% include 'includes/store_theme.html' %}
+</head>
+<body>
+  <div class="announcement">{% if language == 'en' %}A little softness for every day · Complimentary shipping over NT$2,000{% else %}為日常添一點溫柔 · 消費滿 NT$2,000 即享免運{% endif %}</div>
+  <header class="site-header">{% include 'includes/store_brand.html' with brand_class='brand' %}{% include 'includes/store_navigation.html' %}<div class="header-actions">{% include 'includes/language_switch.html' %}{% include 'includes/account_access.html' %}{% include 'includes/cart_header_link.html' %}</div></header>
+  <main class="checkout-page">
+    <div class="cart-heading"><p class="eyebrow">{% if language == 'en' %}ALMOST YOURS{% else %}即將完成{% endif %}</p><h1>{% if language == 'en' %}A few details, then it is yours.{% else %}填寫收件資訊，完成訂單。{% endif %}</h1></div>
+    {% if messages %}<div class="message-list">{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+    <div class="checkout-layout">
+      <section class="checkout-form-panel">
+        {% include 'includes/archive_callout.html' with character=mascot_characters.mimi pose_src='images/mascots/cropped/mimi_lounging.png' archive_index='06' note_en='Take your time reviewing your details.' note_zh='請慢慢確認收件資料。' %}
+        <h2>{% if language == 'en' %}Shipping information{% else %}收件資訊{% endif %}</h2>
+        <form method="post" action="{% url 'checkout' %}" class="checkout-form">
+          {% csrf_token %}
+          {% if user.is_authenticated %}<p class="saved-address-intro">{% if language == 'en' %}Choose one of your saved addresses or enter a new delivery address below.{% else %}選擇已儲存的地址，或在下方輸入新的收件地址。{% endif %}</p>{% endif %}
+          {% for field in form %}<div class="form-field {% if field.name == 'save_address' %}checkbox-field{% endif %}{% if field.is_hidden %} visually-hidden-field{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+          {% if form.non_field_errors %}<div class="field-errors">{{ form.non_field_errors }}</div>{% endif %}
+          <p class="privacy-note">{% if language == 'en' %}Your contact and shipping information is used only to prepare this order.{% else %}您的聯絡與收件資料僅用於處理本次訂單。{% endif %}</p>
+          <div class="voucher-entry form-field">
+            <label for="voucher-code">{% if language == 'en' %}Voucher code{% else %}折扣碼{% endif %}</label>
+            <input id="voucher-code" name="voucher_code" maxlength="40" value="{% if voucher %}{{ voucher.code }}{% endif %}">
+            <div><button class="button button-outline" type="submit" name="voucher_action" value="apply" formnovalidate>{% if language == 'en' %}Apply voucher{% else %}套用折價券{% endif %}</button>
+            {% if voucher %}<button class="button button-outline" type="submit" name="voucher_action" value="remove" formnovalidate>{% if language == 'en' %}Remove{% else %}移除{% endif %}</button>{% endif %}</div>
+          </div>
+          <button class="button button-dark checkout-submit" type="submit">{% if language == 'en' %}Place order{% else %}確認訂單{% endif %}<span aria-hidden="true">↗</span></button>
+        </form>
+      </section>
+      <aside class="cart-summary checkout-summary" data-shipping-summary data-subtotal="{{ subtotal }}" data-discount="{{ discount }}" data-threshold="{{ shipping_threshold }}" data-home-fee="{{ home_delivery_fee }}" data-store-fee="{{ convenience_store_fee }}"><h2>{% if language == 'en' %}Your order{% else %}訂單內容{% endif %}</h2>
+        {% for item in cart_items %}<div class="checkout-line"><span>{% if language == 'en' %}{{ item.name_en }}{% else %}{{ item.name_zh }}{% endif %} × {{ item.quantity }}{% if item.size %}<small> · {{ item.size }}</small>{% endif %}{% if item.color %}<small> · {{ item.color }}</small>{% endif %}</span><strong>NT$ {{ item.line_total|floatformat:0 }}</strong></div>{% endfor %}
+        <div class="checkout-total"><span>{% if language == 'en' %}Subtotal{% else %}商品小計{% endif %}</span><strong>NT$ {{ subtotal|floatformat:0 }}</strong></div>
+        {% if discount %}<div class="checkout-total"><span>{% if language == 'en' %}Voucher discount{% else %}折價券折抵{% endif %}</span><strong>− NT$ {{ discount|floatformat:0 }}</strong></div>{% endif %}
+        <div class="checkout-total"><span>{% if language == 'en' %}Shipping{% else %}運費{% endif %}</span><strong id="shipping-fee-value">NT$ {{ shipping_fee|floatformat:0 }}</strong></div>
+        <div class="checkout-total order-grand-total"><span>{% if language == 'en' %}Total{% else %}訂單總額{% endif %}</span><strong id="order-total-value">NT$ {{ order_total|floatformat:0 }}</strong></div>
+        <p>{% if language == 'en' %}Prototype rates: home delivery NT$100, convenience store pickup NT$60. Shipping is free for orders of NT$2,000 or more. Payment is not processed online; orders remain unpaid.{% else %}目前為測試運費：宅配 NT$100、超商取貨 NT$60；商品滿 NT$2,000 免運。網站尚未處理線上付款，訂單會維持待付款。{% endif %}</p>
+      </aside>
+    </div>
+  </main>
+  {{ saved_address_data|json_script:"saved-address-data" }}
+  <script src="{% static 'js/address-locations.js' %}?v=3" defer></script>
+  <script>
+    (() => {
+      const summary = document.querySelector('[data-shipping-summary]');
+      const method = document.querySelector('[name="shipping_method"]');
+      const feeOutput = document.getElementById('shipping-fee-value');
+      const totalOutput = document.getElementById('order-total-value');
+      if (!summary || !method || !feeOutput || !totalOutput) return;
+      const subtotal = Number(summary.dataset.subtotal);
+      const threshold = Number(summary.dataset.threshold);
+      const discount = Number(summary.dataset.discount);
+      const updateTotals = () => {
+        const fee = subtotal >= threshold ? 0 : Number(
+          method.value === 'convenience_store' ? summary.dataset.storeFee : summary.dataset.homeFee
+        );
+        feeOutput.textContent = `NT$ ${fee.toFixed(0)}`;
+        totalOutput.textContent = `NT$ ${(subtotal + fee - discount).toFixed(0)}`;
+      };
+      method.addEventListener('change', updateTotals);
+      updateTotals();
+    })();
+  </script>
+  {% include 'includes/store_footer.html' %}
+</body>
+</html>

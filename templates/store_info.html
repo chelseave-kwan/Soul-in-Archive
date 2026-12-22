@@ -1,0 +1,45 @@
+{% load static %}
+<!doctype html>
+<html lang="{% if language == 'en' %}en{% else %}zh-Hant{% endif %}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }} | {{ store_settings.store_name|default:'Soul in Archive' }}</title>
+  <link rel="icon" href="{% static 'images/brand/soul-in-archive-mark.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=18">
+  {% include 'includes/store_theme.html' %}
+</head>
+<body>
+  <header class="site-header">
+    {% include 'includes/store_brand.html' with brand_class='brand' %}
+    {% include 'includes/store_navigation.html' %}
+    <div class="header-actions">{% include 'includes/language_switch.html' %}{% include 'includes/account_access.html' %}{% include 'includes/cart_header_link.html' %}</div>
+  </header>
+  <main class="section info-page">
+    <p class="eyebrow">SOUL IN ARCHIVE</p><h1>{{ page_title }}</h1>
+    {% if page == 'help' %}
+      <p>{% if language == 'en' %}Browse the collection, select a size and color, then add your pieces to the cart. Check your address and delivery method at checkout.{% else %}瀏覽商品、選擇尺寸與顏色後，即可加入購物車。結帳時請確認收件地址及配送方式。{% endif %}</p>
+      <p><a href="{% url 'guide' %}">{% if language == 'en' %}Shopping guide{% else %}購物指南{% endif %}</a> · <a href="{% url 'order_lookup' %}">{% if language == 'en' %}Order lookup{% else %}查詢訂單{% endif %}</a></p>
+      <p>{% if language == 'en' %}Payments are simulated. No real money is charged.{% else %}付款僅供模擬，不會扣除真實款項。{% endif %}</p>
+    {% elif page == 'privacy' %}
+      <p>{% if language == 'en' %}Checkout requests contact and shipping details to create an order. Signed-in customers can save addresses to their profiles and view their orders.{% else %}結帳時系統會要求聯絡與收件資料以建立訂單。登入會員可將地址儲存至個人資料並查看訂單。{% endif %}</p>
+      <p>{% if language == 'en' %}For questions about your information, please visit Contact Us.{% else %}如對個人資料有疑問，請前往聯絡我們。{% endif %} <a href="{% url 'store_info' 'contact' %}">{% if language == 'en' %}Contact us{% else %}聯絡我們{% endif %}</a></p>
+    {% elif page == 'about' %}
+      {% if language == 'en' %}<p>{{ store_settings.store_description_en|default:'A thoughtful wardrobe for every day.' }}</p>{% else %}<p>{{ store_settings.store_description_zh|default:'為每一天，挑選剛剛好的美好。' }}</p>{% endif %}
+      {% include 'includes/mascot_group.html' with group_class='empty-mascot' lineup_src='images/mascots/official-mascot-lineup.jpg' %}
+      <p>{% if language == 'en' %}Meet Rue the Rabbit, Mimi the Cat, and Noa the Bear, our archive companions.{% else %}認識我們的品牌夥伴 Rue 兔、Mimi 貓與 Noa 熊。{% endif %}</p>
+    {% elif page == 'contact' %}
+      {% if store_settings.contact_email %}<p><a href="mailto:{{ store_settings.contact_email }}">{{ store_settings.contact_email }}</a></p>{% endif %}
+      {% if store_settings.contact_phone %}<p><a href="tel:{{ store_settings.contact_phone }}">{{ store_settings.contact_phone }}</a></p>{% endif %}
+      <p>{% if language == 'en' %}{{ store_settings.contact_address_en }}{% else %}{{ store_settings.contact_address_zh }}{% endif %}</p>
+      {% if footer_settings %}<p>{% if language == 'en' %}{{ footer_settings.hours_en }}{% else %}{{ footer_settings.hours_zh }}{% endif %}</p>{% endif %}
+    {% elif page == 'region' %}
+      <form method="post" class="checkout-form">{% csrf_token %}
+        <label for="region">{% if language == 'en' %}Region / currency{% else %}地區／貨幣{% endif %}</label>
+        <select id="region" name="region"><option value="TW-TWD">{% if language == 'en' %}Taiwan / TWD (NT$){% else %}台灣／新台幣（NT$）{% endif %}</option></select>
+        <button class="button button-dark" type="submit">{% if language == 'en' %}Save selection{% else %}儲存選擇{% endif %}</button>
+      </form>
+    {% endif %}
+  </main>
+  {% include 'includes/store_footer.html' %}
+</body>
+</html>

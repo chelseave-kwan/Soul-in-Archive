@@ -1,0 +1,4 @@
+<a class="category-nav-link" href="{% url 'product_list' %}?category={{ category.slug }}">
+  {% include 'includes/category_icon.html' with category=category %}
+  <span>{% if language == 'en' %}{{ category.name_en }}{% else %}{{ category.name_zh }}{% endif %}</span>
+</a>

@@ -1,0 +1,6 @@
+{% if user.is_authenticated %}
+  <a class="account-access-link" href="{% url 'account' %}"><span class="account-avatar-small">{% if customer_profile and customer_profile.profile_image %}<img src="{{ customer_profile.profile_image.url }}" alt="">{% else %}{% include 'includes/profile_icon.html' %}{% endif %}</span><span>{% if language == 'en' %}My account{% else %}我的帳戶{% endif %}</span></a>
+  <form class="header-logout" method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% if language == 'en' %}Sign out{% else %}登出{% endif %}</button></form>
+{% else %}
+  <a class="account-access-link" href="{% url 'login' %}"><span class="account-avatar-small">{% include 'includes/profile_icon.html' %}</span><span>{% if language == 'en' %}Sign in{% else %}登入{% endif %}</span></a>
+{% endif %}

@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | {{ store_admin_name|default:site_title }}{% endblock %}
+
+{% block branding %}
+  <h1 id="site-name">
+    <a href="{% url 'admin:index' %}" class="admin-brand"><img src="{% static 'images/brand/soul-in-archive-mark.svg' %}" alt=""><span>Soul in Archive{% if request.LANGUAGE_CODE == 'en' %} — Admin{% else %} — 管理後台{% endif %}</span></a>
+  </h1>
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/brand/soul-in-archive-mark.svg' %}">
+{% endblock %}

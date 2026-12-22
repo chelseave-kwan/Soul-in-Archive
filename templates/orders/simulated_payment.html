@@ -1,0 +1,66 @@
+{% load static tz %}
+<!doctype html>
+<html lang="{% if language == 'en' %}en{% else %}zh-Hant{% endif %}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if language == 'en' %}Simulated payment{% else %}模擬付款{% endif %} | {{ store_settings.store_name|default:'Soul in Archive' }}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/brand/soul-in-archive-mark.svg' %}"><link rel="stylesheet" href="{% static 'css/style.css' %}?v=17">
+  {% include 'includes/store_theme.html' %}
+</head>
+<body>
+  <div class="announcement">{% if language == 'en' %}Payment simulation · No money will be charged{% else %}付款模擬 · 不會收取任何款項{% endif %}</div>
+  <header class="site-header">{% include 'includes/store_brand.html' with brand_class='brand' %}{% include 'includes/store_navigation.html' %}<div class="header-actions">{% include 'includes/language_switch.html' %}{% include 'includes/account_access.html' %}{% include 'includes/cart_header_link.html' %}</div></header>
+  <main class="simulated-payment-page">
+    <section class="simulated-payment-panel">
+      <p class="eyebrow">{% if language == 'en' %}DEVELOPMENT TEST{% else %}開發測試{% endif %}</p>
+      {% if payment.status == 'paid' %}
+        <div class="simulation-success-mark" aria-hidden="true">✓</div>
+        <h1>{% if language == 'en' %}Simulation complete{% else %}模擬付款完成{% endif %}</h1>
+        <p class="simulation-warning simulation-warning-strong">{% if language == 'en' %}<strong>THIS IS ONLY A SIMULATION.</strong> No real payment is made. No bank, store, card network, ECPay, or NewebPay was contacted. No money was charged.{% else %}<strong>這只是模擬付款。</strong>不會進行真實付款。本流程未連接銀行、超商、信用卡網路、綠界或藍新，也沒有收取任何款項。{% endif %}</p>
+        <p class="payment-test-instruction">{% if language == 'en' %}Your local demo order now shows “Paid (simulated).”{% else %}本機示範訂單現在顯示「已付款（模擬）」。{% endif %}</p>
+        <a class="button button-dark" href="{% url 'customer_order_detail' order.order_number %}">{% if language == 'en' %}View order confirmation{% else %}查看訂單確認{% endif %}<span aria-hidden="true">↗</span></a>
+      {% else %}
+        <h1>{% if language == 'en' %}Simulated payment{% else %}模擬付款{% endif %}</h1>
+        <p class="simulation-warning">{% if language == 'en' %}<strong>Simulation only.</strong> No real payment is made. Do not enter real card details or transfer any money. This page is not connected to a bank, store, ECPay, NewebPay, or a card network.{% else %}<strong>僅供模擬。</strong>不會進行真實付款。請勿輸入真實信用卡資料或實際轉帳。本頁未連接銀行、超商、綠界、藍新或信用卡網路。{% endif %}</p>
+        {% if messages %}<div class="message-list">{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+        <dl class="payment-facts">
+          <div><dt>{% if language == 'en' %}Order{% else %}訂單{% endif %}</dt><dd>{{ order.order_number }}</dd></div>
+          <div><dt>{% if language == 'en' %}Demo method{% else %}模擬方式{% endif %}</dt><dd>{% if payment.method == 'credit_card' %}{% if language == 'en' %}Credit card{% else %}信用卡{% endif %}{% elif payment.method == 'atm_transfer' %}{% if language == 'en' %}ATM transfer{% else %}ATM 轉帳{% endif %}{% else %}{% if language == 'en' %}Convenience store code{% else %}超商代碼{% endif %}{% endif %}</dd></div>
+          <div><dt>{% if language == 'en' %}Amount{% else %}金額{% endif %}</dt><dd>NT$ {{ payment.amount|floatformat:0 }}</dd></div>
+          <div><dt>{% if language == 'en' %}Status{% else %}狀態{% endif %}</dt><dd>{{ payment_status_label }}</dd></div>
+          <div><dt>{% if language == 'en' %}Demo transaction ID{% else %}模擬交易識別碼{% endif %}</dt><dd>{{ payment.transaction_id }}</dd></div>
+        </dl>
+        {% if payment.method == 'convenience_store' %}
+          <div class="payment-method-guidance"><h2>{% if language == 'en' %}Convenience store demo{% else %}超商模擬繳費{% endif %}</h2><p>{% if language == 'en' %}Choose a store below. A demo code and due date will be created on confirmation. No code is sent to a store, and you must not pay it.{% else %}請選擇超商。確認後會產生模擬繳費代碼與期限；代碼不會送至超商，請勿實際繳費。{% endif %}</p></div>
+        {% elif payment.method == 'atm_transfer' %}
+          <div class="payment-method-guidance"><h2>{% if language == 'en' %}ATM transfer demo{% else %}ATM 模擬轉帳{% endif %}</h2><p>{% if language == 'en' %}Demo steps: choose a bank, review the bank code and virtual account after confirmation, then normally an ATM transfer would be made. This demo account is not real—do not transfer money.{% else %}模擬步驟：選擇銀行，確認後查看銀行代碼與虛擬帳號，再依一般流程想像 ATM 轉帳。本帳號不是真實帳戶，請勿匯款。{% endif %}</p></div>
+        {% else %}
+          <div class="payment-method-guidance"><h2>{% if language == 'en' %}Demo card details{% else %}模擬信用卡資料{% endif %}</h2><p>{% if language == 'en' %}Use fictional demo details only. Card number, expiry, security code, and name are checked for format and discarded; they are never saved.{% else %}請只輸入虛構的示範資料。系統只檢查卡號、期限、安全碼與姓名格式，送出後即丟棄，不會儲存。{% endif %}</p></div>
+        {% endif %}
+
+        {% if payment.status == 'pending' and order.status != 'cancelled' and order.payment_status != 'paid' and order.payment_status != 'refunded' %}
+          <form class="simulated-payment-form" method="post" action="{% url 'payment_simulated_result' payment.transaction_id %}" autocomplete="off">
+            {% csrf_token %}<input type="hidden" name="outcome" value="success">
+            {% if payment.method == 'convenience_store' %}
+              <div class="form-field"><label for="id_store">{{ payment_form.store.label }}</label>{{ payment_form.store }}{% if payment_form.store.errors %}<div class="field-errors">{{ payment_form.store.errors }}</div>{% endif %}</div>
+            {% elif payment.method == 'atm_transfer' %}
+              <div class="form-field"><label for="id_bank_code">{{ payment_form.bank_code.label }}</label>{{ payment_form.bank_code }}{% if payment_form.bank_code.errors %}<div class="field-errors">{{ payment_form.bank_code.errors }}</div>{% endif %}</div>
+            {% else %}
+              <div class="form-field"><label for="id_card_number">{{ payment_form.card_number.label }}</label>{{ payment_form.card_number }}{% if payment_form.card_number.errors %}<div class="field-errors">{{ payment_form.card_number.errors }}</div>{% endif %}</div>
+              <div class="card-input-row"><div class="form-field"><label for="id_expiry">{{ payment_form.expiry.label }}</label>{{ payment_form.expiry }}{% if payment_form.expiry.errors %}<div class="field-errors">{{ payment_form.expiry.errors }}</div>{% endif %}</div><div class="form-field"><label for="id_cvv">{{ payment_form.cvv.label }}</label>{{ payment_form.cvv }}{% if payment_form.cvv.errors %}<div class="field-errors">{{ payment_form.cvv.errors }}</div>{% endif %}</div></div>
+              <div class="form-field"><label for="id_cardholder">{{ payment_form.cardholder.label }}</label>{{ payment_form.cardholder }}{% if payment_form.cardholder.errors %}<div class="field-errors">{{ payment_form.cardholder.errors }}</div>{% endif %}</div>
+            {% endif %}
+            <button class="button button-dark" type="submit">{% if language == 'en' %}Confirm simulated payment{% else %}確認模擬付款{% endif %}<span aria-hidden="true">↗</span></button>
+          </form>
+        {% else %}
+          <p class="payment-test-instruction">{% if language == 'en' %}This demo payment is no longer pending.{% else %}此模擬付款已不在待付款狀態。{% endif %}</p>
+        {% endif %}
+        {% if payment_form.non_field_errors %}<div class="field-errors">{{ payment_form.non_field_errors }}</div>{% endif %}
+        <a class="summary-back-link" href="{% url 'customer_order_detail' order.order_number %}">{% if language == 'en' %}Return to order details{% else %}返回訂單資訊{% endif %}</a>
+      {% endif %}
+    </section>
+  </main>
+  {% if payment.status == 'pending' and payment.method == 'credit_card' %}<script src="{% static 'js/simulated-card.js' %}" defer></script>{% endif %}
+  {% include 'includes/store_footer.html' %}
+</body>
+</html>

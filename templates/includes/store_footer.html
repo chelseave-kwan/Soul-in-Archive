@@ -1,0 +1,34 @@
+<footer class="site-footer">
+  {% include 'includes/store_brand.html' with brand_class='brand footer-brand' %}
+  <p>{% if language == 'en' %}{{ footer_settings.intro_en|default:store_settings.store_description_en|default:'A thoughtful wardrobe for every day.' }}{% else %}{{ footer_settings.intro_zh|default:store_settings.store_description_zh|default:'為每一天，挑選剛剛好的美好。' }}{% endif %}</p>
+  <p><a href="{% url 'guide' %}">{% if language == 'en' %}Shopping guide{% else %}購物指南{% endif %}</a></p>
+
+  {% if footer_settings.link_groups.all or footer_settings.contact_email or store_settings.contact_email or footer_settings.contact_phone or store_settings.contact_phone or footer_settings.contact_address_en or footer_settings.contact_address_zh or store_settings.contact_address_en or store_settings.contact_address_zh %}
+    <div class="footer-content-grid">
+      {% for group in footer_settings.link_groups.all %}{% if group.is_active %}
+        <section>
+          <h2>{% if language == 'en' %}{{ group.title_en }}{% else %}{{ group.title_zh }}{% endif %}</h2>
+          <ul class="footer-link-list">{% for link in group.links.all %}{% if link.is_active %}<li><a href="{{ link.destination }}">{% if language == 'en' %}{{ link.label_en }}{% else %}{{ link.label_zh }}{% endif %}</a></li>{% endif %}{% endfor %}</ul>
+        </section>
+      {% endif %}{% endfor %}
+    </div>
+    {% with footer_email=footer_settings.contact_email|default:store_settings.contact_email footer_phone=footer_settings.contact_phone|default:store_settings.contact_phone %}
+    <div class="footer-contact">
+      {% if footer_email %}<a href="mailto:{{ footer_email }}">{{ footer_email }}</a>{% endif %}
+      {% if footer_phone %}<a href="tel:{{ footer_phone }}">{{ footer_phone }}</a>{% endif %}
+      {% if language == 'en' %}<span>{{ footer_settings.contact_address_en|default:store_settings.contact_address_en|linebreaksbr }}</span>{% else %}<span>{{ footer_settings.contact_address_zh|default:store_settings.contact_address_zh|linebreaksbr }}</span>{% endif %}
+    </div>
+    {% endwith %}
+    {% if language == 'en' and footer_settings.hours_en or language != 'en' and footer_settings.hours_zh %}<p class="footer-hours">{% if language == 'en' %}{{ footer_settings.hours_en }}{% else %}{{ footer_settings.hours_zh }}{% endif %}</p>{% endif %}
+  {% endif %}
+  {% if language == 'en' and footer_settings.disclaimer_en or language != 'en' and footer_settings.disclaimer_zh %}<p class="footer-disclaimer">{% if language == 'en' %}{{ footer_settings.disclaimer_en }}{% else %}{{ footer_settings.disclaimer_zh }}{% endif %}</p>{% endif %}
+  <p class="site-credit">{% if language == 'en' %}Designed &amp; Developed by the Soul in Archive Team.{% else %}本網站由 Soul in Archive 團隊設計與開發。{% endif %}</p>
+  <nav class="footer-info-links" aria-label="{% if language == 'en' %}Store information{% else %}商店資訊{% endif %}">
+    <a href="{% url 'store_info' 'help' %}">{% if language == 'en' %}Help{% else %}購物協助{% endif %}</a>
+    <a href="{% url 'store_info' 'privacy' %}">{% if language == 'en' %}Privacy Policy{% else %}隱私政策{% endif %}</a>
+    <a href="{% url 'store_info' 'about' %}">{% if language == 'en' %}About Us{% else %}關於我們{% endif %}</a>
+    <a href="{% url 'store_info' 'contact' %}">{% if language == 'en' %}Contact Us{% else %}聯絡我們{% endif %}</a>
+    <a href="{% url 'store_info' 'region' %}">{% if language == 'en' %}Region / Currency{% else %}地區／貨幣{% endif %}</a>
+  </nav>
+  <div class="footer-bottom"><span>{% if language == 'en' and footer_settings.copyright_en %}{{ footer_settings.copyright_en }}{% elif language != 'en' and footer_settings.copyright_zh %}{{ footer_settings.copyright_zh }}{% else %}© {% now "Y" %} {{ store_settings.store_name|default:'Soul in Archive'|upper }}{% endif %}</span><span>{% if language == 'en' %}Made with care in Taiwan{% else %}用心選品，來自台灣{% endif %}</span></div>
+</footer>

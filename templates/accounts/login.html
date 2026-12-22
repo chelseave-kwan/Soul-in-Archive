@@ -1,0 +1,23 @@
+{% load static %}
+<!doctype html>
+<html lang="{% if language == 'en' %}en{% else %}zh-Hant{% endif %}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% if language == 'en' %}Sign in{% else %}會員登入{% endif %} | {{ store_settings.store_name|default:'Soul in Archive' }}</title><link rel="icon" type="image/svg+xml" href="{% static 'images/brand/soul-in-archive-mark.svg' %}"><link rel="stylesheet" href="{% static 'css/style.css' %}?v=17">{% include 'includes/store_theme.html' %}</head>
+<body>
+  <div class="announcement">{% if language == 'en' %}Welcome back to Soul in Archive{% else %}歡迎回到 Soul in Archive{% endif %}</div>
+  <header class="site-header">{% include 'includes/store_brand.html' with brand_class='brand' %}{% include 'includes/store_navigation.html' %}<div class="header-actions">{% include 'includes/language_switch.html' %}{% include 'includes/cart_header_link.html' %}</div></header>
+  <main class="account-page">
+    <div class="cart-heading"><p class="eyebrow">{% if language == 'en' %}YOUR SOUL IN ARCHIVE ACCOUNT{% else %}SOUL IN ARCHIVE 會員帳戶{% endif %}</p><h1>{% if language == 'en' %}Welcome back{% else %}歡迎回來{% endif %}</h1><p>{% if language == 'en' %}Sign in to see your saved addresses and account orders.{% else %}登入後可管理收件地址並查看帳戶訂單。{% endif %}</p></div>
+    <section class="account-panel account-form-panel">
+      <form method="post" class="checkout-form">{% csrf_token %}
+        {% if form.non_field_errors %}<div class="field-errors">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="button button-dark checkout-submit" type="submit">{% if language == 'en' %}Sign in{% else %}登入{% endif %}<span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="account-help"><a href="{% url 'password_reset' %}">{% if language == 'en' %}Forgot your password?{% else %}忘記密碼？{% endif %}</a></p>
+      <p class="account-help">{% if language == 'en' %}New here? <a href="{% url 'register' %}">Create an account</a>.{% else %}第一次來嗎？<a href="{% url 'register' %}">建立帳戶</a>。{% endif %}</p>
+      <p class="account-help">{% if language == 'en' %}You can also <a href="{% url 'product_list' %}">continue as a guest</a>.{% else %}也可以<a href="{% url 'product_list' %}">以訪客身分繼續選購</a>。{% endif %}</p>
+    </section>
+  </main>
+  {% include 'includes/store_footer.html' %}
+</body></html>

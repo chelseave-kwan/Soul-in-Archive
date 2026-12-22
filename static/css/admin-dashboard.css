@@ -1,0 +1,107 @@
+.store-dashboard {
+  --primary: #a86f78;
+  --secondary: #f3e6e1;
+  --link-fg: #8e5e67;
+  --button-bg: #a86f78;
+  --default-button-bg: #8e5f67;
+  --button-hover-bg: #8d5d66;
+  --default-button-hover-bg: #754b53;
+}
+
+.store-dashboard {
+  margin: 0 0 28px;
+  padding: 24px;
+  border: 1px solid var(--hairline-color, #e8e1da);
+  background: #fffdfa;
+}
+
+.store-dashboard h2 {
+  margin: 0 0 5px;
+  color: #443c39;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.store-dashboard-intro,
+.store-dashboard-note {
+  color: #786d68;
+  font-size: 12px;
+}
+
+.store-dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin: 20px 0 14px;
+}
+
+.store-dashboard-card {
+  min-height: 132px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid #eadfd9;
+  background: #fbf5f1;
+  color: #403a38;
+  text-decoration: none;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.store-dashboard-card:hover {
+  border-color: #c9a6a0;
+  background: #f7eeea;
+  transform: translateY(-2px);
+}
+
+.store-dashboard-label {
+  color: #8e6e69;
+  font-size: 12px;
+}
+
+.store-dashboard-card strong {
+  font-size: 27px;
+  font-weight: 500;
+}
+
+.store-dashboard-card small {
+  color: #786d68;
+  font-size: 11px;
+}
+
+.store-dashboard-note { margin-bottom: 0; }
+
+.store-dashboard-shortcuts {
+  margin: 17px 0 13px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+
+.store-dashboard-shortcuts a {
+  display: inline-block;
+  padding: 8px 11px;
+  border: 1px solid #eadfd9;
+  background: #fffdfa;
+  color: #7e5f5a;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.store-dashboard-shortcuts a:hover {
+  border-color: #c9a6a0;
+  background: #f7eeea;
+}
+
+.store-dashboard-shortcuts a:focus-visible {
+  outline: 2px solid #9e6870;
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .store-dashboard { padding: 16px; }
+  .store-dashboard-cards { grid-template-columns: 1fr; gap: 9px; margin-top: 14px; }
+  .store-dashboard-card { min-height: 100px; }
+}

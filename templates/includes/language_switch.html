@@ -1,0 +1,8 @@
+<form class="language-switch" action="{% url 'set_language' %}" method="post" aria-label="{% if language == 'en' %}Choose language{% else %}選擇語言{% endif %}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" name="language" value="zh-hant" {% if language == 'zh-hant' %}aria-current="page"{% endif %}>繁中</button>
+  <span aria-hidden="true">/</span>
+  <button type="submit" name="language" value="en" {% if language == 'en' %}aria-current="page"{% endif %}>EN</button>
+</form>
+{% include 'includes/store_notifications.html' %}

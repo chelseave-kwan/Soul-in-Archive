@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Soul in Archive emblem</title>
+  <path d="M9 55V27C9 14.85 18.85 5 31 5h2c12.15 0 22 9.85 22 22v28" stroke="#795B55" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M16 55V28c0-8.3 6.7-15 15-15h2c8.3 0 15 6.7 15 15v27M18 51h28" stroke="#AA7778" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M22 47c6-5 14-5 20 0M32 46V34l-5-4m5 4 5-4" stroke="#795B55" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 8c-3.3-4.5-9.6-.9-6.4 3.5 1.4 1.8 4.6 2.8 6.4 5 1.8-2.2 5-3.2 6.4-5C41.6 7.1 35.3 3.5 32 8Z" fill="#D7A6A1" stroke="#AA7778" stroke-width="1.15"/>
+  <circle cx="32" cy="24" r="1.5" fill="#D7A6A1"/>
+</svg>

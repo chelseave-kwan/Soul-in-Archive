@@ -1,0 +1,15 @@
+{% if mascot_settings.intro_enabled %}
+<section class="section mascot-group-intro" aria-labelledby="mascot-group-title">
+  {% if mascot_settings.group_photo or mascot_settings.image %}
+  <div class="mascot-group-photo">
+    <img src="{% if mascot_settings.group_photo %}{{ mascot_settings.group_photo.url }}{% else %}{{ mascot_settings.image.url }}{% endif %}" alt="{% if language == 'en' %}Soul in Archive mascot group{% else %}Soul in Archive 品牌角色合照{% endif %}" loading="lazy" decoding="async">
+  </div>
+  {% endif %}
+  <div class="mascot-group-intro-copy">
+    <p class="eyebrow">SOUL IN ARCHIVE</p>
+    <h2 id="mascot-group-title">{% if language == 'en' %}Our archive companions{% else %}我們的珍藏夥伴{% endif %}</h2>
+    {% if language == 'en' %}<p>{{ mascot_settings.intro_en|default:'Meet Rue, Mimi and Noa, the companions of Soul in Archive.'|linebreaksbr }}</p>
+    {% else %}<p>{{ mascot_settings.intro_zh|default:'認識 Soul in Archive 的夥伴 Rue、Mimi 與 Noa。'|linebreaksbr }}</p>{% endif %}
+  </div>
+</section>
+{% endif %}

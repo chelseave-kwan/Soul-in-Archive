@@ -1,0 +1,3 @@
+{% if order.discount_amount %}
+<div class="confirmation-total"><span>{% if language == 'en' %}Voucher discount{% else %}折價券折抵{% endif %} · {{ order.voucher_code }}</span><strong>− NT$ {{ order.discount_amount|floatformat:0 }}</strong></div>
+{% endif %}

@@ -1,0 +1,32 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/storefront-extras.css' %}">
+{% if store_settings %}
+<style>
+  :root {
+    --rose: {{ store_settings.primary_color }};
+    --blush: {{ store_settings.accent_color }};
+  }
+  {% if store_settings.background_image %}
+  body { isolation: isolate; }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url("{{ store_settings.background_image.url }}") center / cover no-repeat;
+    opacity: {{ store_settings.background_opacity|stringformat:"f" }};
+  }
+  {% endif %}
+  {% if store_settings.holiday_theme == 'christmas' %}
+  :root { --rose: #78564b; --blush: #f2e4d3; --holiday-pine: #214b3c; --holiday-crimson: #8b3444; --holiday-gold: #b18b50; }
+  .site-header { border-bottom: 1px solid var(--holiday-gold); }
+  .button-dark { background-color: var(--holiday-pine); }
+  .product-badge { color: var(--holiday-crimson); border-color: var(--holiday-gold); }
+  .announcement { background-color: var(--holiday-pine); color: #fff7e8; }
+  .announcement { background-image: radial-gradient(circle at 12% 50%, #b18b50 1px, transparent 2px); animation: holiday-sparkle 22s linear infinite; }
+  @keyframes holiday-sparkle { from { background-position: 0 0; } to { background-position: 0 8px; } }
+  @media (prefers-reduced-motion: reduce) { .announcement { animation: none; } }
+  {% endif %}
+</style>
+{% endif %}

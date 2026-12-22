@@ -1,0 +1,4 @@
+{% load static %}
+{% if character.is_active %}
+<img class="{{ mascot_class }}" src="{% if character.image %}{{ character.image.url }}{% else %}{% static pose_src %}{% endif %}" alt="{{ character.name }}" loading="lazy" decoding="async">
+{% endif %}

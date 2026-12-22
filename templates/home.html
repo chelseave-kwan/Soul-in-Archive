@@ -1,0 +1,149 @@
+{% load static %}
+<!doctype html>
+<html lang="{% if language == 'en' %}en{% else %}zh-Hant{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{% if language == 'en' %}Considered pieces for a softer, more beautiful everyday.{% else %}為日常挑選優雅而自在的衣著。{% endif %}">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <title>{{ store_settings.store_name|default:'Soul in Archive' }} — {% if language == 'en' %}Everyday, beautifully{% else %}美好日常{% endif %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/brand/soul-in-archive-mark.svg' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=17">
+  {% include 'includes/store_theme.html' %}
+</head>
+<body>
+  <div class="announcement">
+    {% if language == 'en' %}A little softness for every day · Complimentary shipping over NT$2,000{% else %}為日常添一點溫柔 · 消費滿 NT$2,000 即享免運{% endif %}
+  </div>
+
+  <header class="site-header">
+    {% include 'includes/store_brand.html' with brand_class='brand' %}
+    {% include 'includes/store_navigation.html' %}
+    <div class="header-actions">
+      {% include 'includes/language_switch.html' %}
+      {% include 'includes/account_access.html' %}
+      <a class="bag-link" href="{% url 'cart' %}" aria-label="{% if language == 'en' %}Shopping cart, {{ cart_item_count }} items{% else %}購物車，共 {{ cart_item_count }} 件商品{% endif %}"><span class="cart-icon-wrap">{% include 'includes/shopping_cart_icon.html' %}{% if cart_item_count %}<span class="cart-count">{{ cart_item_count }}</span>{% endif %}</span><span class="bag-label">{% if language == 'en' %}Cart{% else %}購物車{% endif %}{% if cart_item_count %} · {{ cart_item_count }}{% endif %}</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero{% if store_settings.homepage_video_enabled and store_settings.homepage_video and store_settings.homepage_banner %} hero--film{% endif %}" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">{% if language == 'en' %}THE EVERYDAY EDIT · 2026{% else %}日常選集 · 2026{% endif %}</p>
+        <h1 id="hero-title">{% if language == 'en' %}{% if store_settings.banner_title_en %}{{ store_settings.banner_title_en|linebreaksbr }}{% else %}A softer way<br>to get dressed.{% endif %}{% else %}{% if store_settings.banner_title_zh %}{{ store_settings.banner_title_zh|linebreaksbr }}{% else %}穿得自在，<br>也穿得喜歡。{% endif %}{% endif %}</h1>
+        <p class="hero-description">{% if language == 'en' %}{{ store_settings.banner_subtitle_en|default:'Thoughtful pieces, gentle colors, and little details that feel like you.' }}{% else %}{{ store_settings.banner_subtitle_zh|default:'細膩剪裁、柔和色調，還有剛剛好的小細節，陪你自在過每一天。' }}{% endif %}</p>
+        <a class="button button-dark" href="{{ store_settings.banner_cta_url|default:'/products/' }}">{% if language == 'en' %}{{ store_settings.banner_cta_text_en|default:'Explore the collection' }}{% else %}{{ store_settings.banner_cta_text_zh|default:'探索本季選品' }}{% endif %}<span aria-hidden="true">↗</span></a>
+        <p class="hero-note">{% if language == 'en' %}MADE FOR YOUR OWN KIND OF BEAUTIFUL{% else %}穿出屬於自己的美好{% endif %}</p>
+      </div>
+      <div class="hero-art" role="img" aria-label="{% if language == 'en' %}{{ store_settings.store_name|default:'Soul in Archive' }} homepage banner{% else %}{{ store_settings.store_name|default:'Soul in Archive' }} 首頁主視覺{% endif %}"{% if store_settings.homepage_banner %} style="background-image: url('{{ store_settings.homepage_banner.url }}'); background-size: cover; background-position: center;"{% endif %}>
+        {% if store_settings.homepage_video_enabled and store_settings.homepage_video %}<video class="hero-video" autoplay muted loop playsinline preload="none" poster="{% if store_settings.homepage_banner %}{{ store_settings.homepage_banner.url }}{% endif %}" aria-hidden="true"><source src="{{ store_settings.homepage_video.url }}"></video>{% endif %}
+        {% if not store_settings.homepage_banner %}
+          <div class="sun-disc"></div>
+          <div class="fabric-shape fabric-back"></div>
+          <div class="fabric-shape fabric-front"></div>
+          <span class="art-caption">{% if language == 'en' %}SLOW MORNINGS<br>WARM LIGHT{% else %}慢慢的早晨<br>溫暖的日光{% endif %}</span>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="section collection-section" id="collections">
+      <div class="section-heading">
+        <div><p class="eyebrow">{% if language == 'en' %}FIND YOUR FEELING{% else %}找到穿搭靈感{% endif %}</p><h2>{% if language == 'en' %}A little something for every day{% else %}找到日常穿搭的靈感{% endif %}</h2></div>
+        <span class="heading-note">{% if language == 'en' %}01 — COLLECTIONS{% else %}01 — 商品分類{% endif %}</span>
+      </div>
+      <div class="category-grid">
+        {% for category in categories %}
+          <a class="category-tile category-tone-{{ forloop.counter }}" href="{% url 'product_list' %}?category={{ category.slug }}" aria-label="{% if language == 'en' %}Shop {{ category.name_en }}{% else %}選購{{ category.name_zh }}{% endif %}">
+            <span class="category-number">0{{ forloop.counter }}</span>
+            <span class="category-illustration">{% include 'includes/category_icon.html' with category=category %}</span>
+            <span class="category-label">{% if language == 'en' %}{{ category.name_en }}{% else %}{{ category.name_zh }}{% endif %}</span>
+            <span class="category-arrow" aria-hidden="true">↗</span>
+          </a>
+        {% empty %}
+          <p class="empty-note">{% if language == 'en' %}Collections are coming soon.{% else %}分類即將上架，敬請期待。{% endif %}</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="section product-section" id="new-arrivals">
+      <div class="section-heading">
+        <div><p class="eyebrow">{% if language == 'en' %}JUST ARRIVED{% else %}新品上架{% endif %}</p><h2>{% if language == 'en' %}New in, made to stay{% else %}剛剛上架，值得常穿{% endif %}</h2></div>
+        <span class="heading-note">{% if language == 'en' %}02 — NEW ARRIVALS{% else %}02 — 新品上市{% endif %}</span>
+      </div>
+      <div class="product-grid">
+        {% for product in new_products %}
+          <article class="product-card"><a class="product-card-link" href="{% url 'product_detail' product.slug %}">
+            <div class="product-art product-art-{{ forloop.counter }}">
+              {% with image=product.images.all|first %}{% if image %}<img class="product-photo" src="{{ image.image.url }}" alt="{% if language == 'en' %}{{ image.alt_text_en|default:product.name_en }}{% else %}{{ image.alt_text_zh|default:product.name_zh }}{% endif %}">{% else %}<span class="product-art-mark">SIA</span>{% endif %}{% endwith %}
+              <span class="product-badge">{% if language == 'en' %}NEW{% else %}新品{% endif %}</span>
+            </div>
+            <div class="product-meta"><div><h3>{% if language == 'en' %}{{ product.name_en }}{% else %}{{ product.name_zh }}{% endif %}</h3><p>{% if language == 'en' %}{{ product.category.name_en }}{% else %}{{ product.category.name_zh }}{% endif %}</p></div><span class="product-price">{% if product.sale_price %}NT$ {{ product.sale_price|floatformat:0 }}{% else %}NT$ {{ product.price|floatformat:0 }}{% endif %}</span></div>
+            </a>
+            {% include 'includes/color_swatches.html' with compact=True %}
+          </article>
+        {% empty %}
+          <div class="empty-products"><span class="empty-flower" aria-hidden="true">✳</span><p>{% if language == 'en' %}A new season is on its way.{% else %}新一季選品準備中，敬請期待。{% endif %}</p><span>{% if language == 'en' %}Check back soon for pieces picked with care.{% else %}我們正在細心挑選，稍後再來看看吧。{% endif %}</span></div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="feature-band" id="our-story">
+      <div class="feature-sparkle" aria-hidden="true">✳</div>
+      <div><p class="eyebrow">{% if language == 'en' %}A NOTE FROM US{% else %}給你的一封信{% endif %}</p><h2>{% if language == 'en' %}Wear what feels like you.{% else %}穿上喜歡的樣子，成為自己。{% endif %}</h2><p>{% if language == 'en' %}{{ store_settings.store_description_en|default:'Easy silhouettes and lovely details, chosen for the life you live.' }}{% else %}{{ store_settings.store_description_zh|default:'為真實生活挑選舒適版型與細緻設計，讓每一天都更喜歡自己。' }}{% endif %}</p></div>
+      <span class="feature-stamp">{% if language == 'en' %}WITH<br>LOVE{% else %}用心<br>選品{% endif %}</span>
+    </section>
+
+    {% include 'includes/mascot_group_intro.html' %}
+    <section class="section companions-section" aria-labelledby="companions-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">{% if language == 'en' %}A LITTLE SOUL, A LITTLE STORY{% else %}一點可愛，一段故事{% endif %}</p><h2 id="companions-title">{% if language == 'en' %}Meet our archive companions{% else %}認識珍藏夥伴們{% endif %}</h2></div>
+        <span class="heading-note">{% if language == 'en' %}THE SOUL ARCHIVE COMPANIONS{% else %}SOUL IN ARCHIVE 品牌角色{% endif %}</span>
+      </div>
+      <div class="companions-grid">
+        {% if mascot_characters.rue.is_active %}
+        <article class="companion-card companion-rue" title="{% if language == 'en' %}{{ mascot_characters.rue.message_en }}{% else %}{{ mascot_characters.rue.message_zh }}{% endif %}">
+          <div class="companion-art">{% include 'includes/mascot_pose.html' with character=mascot_characters.rue pose_src='images/mascots/cropped/noa_hop.png' mascot_class='companion-pose' %}</div>
+          <div class="companion-copy"><p class="companion-role">{% if language == 'en' %}THE GENTLE KEEPER{% else %}溫柔守護者{% endif %}</p><h3>{{ mascot_characters.rue.name }} <span>{% if language == 'en' %}the Rabbit{% else %}小兔{% endif %}</span></h3><p>{% if language == 'en' %}Kind and reassuring, {{ mascot_characters.rue.name }} keeps the little moments close and makes every visit feel warm.{% else %}溫柔又可靠的 Rue，細心珍藏每個小小時刻，讓每次到訪都像回到熟悉的地方。{% endif %}</p></div>
+        </article>
+        {% endif %}
+        {% if mascot_characters.mimi.is_active %}
+        <article class="companion-card companion-mimi" title="{% if language == 'en' %}{{ mascot_characters.mimi.message_en }}{% else %}{{ mascot_characters.mimi.message_zh }}{% endif %}">
+          <div class="companion-art">{% include 'includes/mascot_pose.html' with character=mascot_characters.mimi pose_src='images/mascots/cropped/mimi_lounging.png' mascot_class='companion-pose' %}</div>
+          <div class="companion-copy"><p class="companion-role">{% if language == 'en' %}THE BOUTIQUE STYLIST{% else %}專屬穿搭顧問{% endif %}</p><h3>{{ mascot_characters.mimi.name }} <span>{% if language == 'en' %}the Cat{% else %}小貓{% endif %}</span></h3><p>{% if language == 'en' %}Thoughtful with a playful eye, {{ mascot_characters.mimi.name }} loves pairing lovely pieces and finding the detail that makes them yours.{% else %}眼光細膩又帶點俏皮的 Mimi，喜歡搭配美好單品，也總能找到最適合你的細節。{% endif %}</p></div>
+        </article>
+        {% endif %}
+        {% if mascot_characters.noa.is_active %}
+        <article class="companion-card companion-noa" title="{% if language == 'en' %}{{ mascot_characters.noa.message_en }}{% else %}{{ mascot_characters.noa.message_zh }}{% endif %}">
+          <div class="companion-art">{% include 'includes/mascot_pose.html' with character=mascot_characters.noa pose_src='images/mascots/cropped/rue_sitting.png' mascot_class='companion-pose' %}</div>
+          <div class="companion-copy"><p class="companion-role">{% if language == 'en' %}THE CURIOUS CURATOR{% else %}好奇的選品家{% endif %}</p><h3>{{ mascot_characters.noa.name }} <span>{% if language == 'en' %}the Bear{% else %}小熊{% endif %}</span></h3><p>{% if language == 'en' %}Curious and observant, {{ mascot_characters.noa.name }} introduces new arrivals and the stories tucked into every collection.{% else %}好奇又善於觀察的 Noa，帶你認識新上架的選品，以及每個系列裡的小故事。{% endif %}</p></div>
+        </article>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="section featured-section" id="featured">
+      <div class="section-heading">
+        <div><p class="eyebrow">{% if language == 'en' %}THE ONES YOU LOVE{% else %}人氣選品{% endif %}</p><h2>{% if language == 'en' %}Our little favorites{% else %}本週人氣選品{% endif %}</h2></div>
+        <span class="heading-note">{% if language == 'en' %}03 — THE EDIT{% else %}03 — 精選推薦{% endif %}</span>
+      </div>
+      <div class="product-grid">
+        {% for product in featured_products %}
+          <article class="product-card"><a class="product-card-link" href="{% url 'product_detail' product.slug %}">
+            <div class="product-art product-art-{{ forloop.counter }}">
+              {% with image=product.images.all|first %}{% if image %}<img class="product-photo" src="{{ image.image.url }}" alt="{% if language == 'en' %}{{ image.alt_text_en|default:product.name_en }}{% else %}{{ image.alt_text_zh|default:product.name_zh }}{% endif %}">{% else %}<span class="product-art-mark">SIA</span>{% endif %}{% endwith %}
+              <span class="product-badge">{% if language == 'en' %}FAVORITE{% else %}人氣推薦{% endif %}</span>
+            </div>
+            <div class="product-meta"><div><h3>{% if language == 'en' %}{{ product.name_en }}{% else %}{{ product.name_zh }}{% endif %}</h3><p>{% if language == 'en' %}{{ product.category.name_en }}{% else %}{{ product.category.name_zh }}{% endif %}</p></div><span class="product-price">{% if product.sale_price %}NT$ {{ product.sale_price|floatformat:0 }}{% else %}NT$ {{ product.price|floatformat:0 }}{% endif %}</span></div>
+            </a>
+            {% include 'includes/color_swatches.html' with compact=True %}
+          </article>
+        {% empty %}
+          <div class="empty-products compact-empty"><span class="empty-flower" aria-hidden="true">♡</span><p>{% if language == 'en' %}Favorites are on their way.{% else %}人氣選品即將登場。{% endif %}</p><span>{% if language == 'en' %}Our team is choosing the pieces we think you will love.{% else %}我們正在挑選值得珍藏的日常單品。{% endif %}</span></div>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  {% include 'includes/store_footer.html' %}
+</body>
+</html>

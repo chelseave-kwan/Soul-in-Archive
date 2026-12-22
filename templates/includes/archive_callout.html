@@ -1,0 +1,6 @@
+{% if character.is_active %}
+<p class="archive-note {{ callout_class }}">
+  <span class="archive-index">SOUL ARCHIVE · {{ archive_index }}</span>
+  <span>{% if language == 'en' %}{{ note_en }}{% else %}{{ note_zh }}{% endif %}</span>
+</p>
+{% endif %}

@@ -1,0 +1,11 @@
+{% load static %}
+<div class="mascot-stack mascot-stack--{{ position }}">
+  {% for character in floating_mascots %}
+    {% if character.position == position %}
+      <aside class="stacked-mascot" aria-label="{{ character.name }}">
+        <img src="{% if character.image %}{{ character.image.url }}{% else %}{% static character.default_image %}{% endif %}" alt="{{ character.name }}" loading="lazy" decoding="async">
+        {% if language == 'en' and character.message_en %}<span class="site-mascot-message">{{ character.message_en }}</span>{% elif language != 'en' and character.message_zh %}<span class="site-mascot-message">{{ character.message_zh }}</span>{% endif %}
+      </aside>
+    {% endif %}
+  {% endfor %}
+</div>

@@ -1,0 +1,89 @@
+{% load static %}
+<!doctype html>
+<html lang="{% if language == 'en' %}en{% else %}zh-Hant{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if language == 'en' %}{{ product.name_en }}{% else %}{{ product.name_zh }}{% endif %} | {{ store_settings.store_name|default:'Soul in Archive' }}</title>
+  <meta name="description" content="{% if language == 'en' %}{{ product.description_en|default:product.name_en|striptags|truncatechars:155 }}{% else %}{{ product.description_zh|default:product.name_zh|striptags|truncatechars:155 }}{% endif %}">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/brand/soul-in-archive-mark.svg' %}"><link rel="stylesheet" href="{% static 'css/style.css' %}?v=17">
+  {% include 'includes/store_theme.html' %}
+</head>
+<body>
+  <div class="announcement">{% if language == 'en' %}A little softness for every day · Complimentary shipping over NT$2,000{% else %}為日常添一點溫柔 · 消費滿 NT$2,000 即享免運{% endif %}</div>
+  <header class="site-header">
+    {% include 'includes/store_brand.html' with brand_class='brand' %}
+    {% include 'includes/store_navigation.html' %}
+    <div class="header-actions">{% include 'includes/language_switch.html' %}{% include 'includes/account_access.html' %}<a class="bag-link" href="{% url 'cart' %}" aria-label="{% if language == 'en' %}Shopping cart, {{ cart_item_count }} items{% else %}購物車，共 {{ cart_item_count }} 件商品{% endif %}"><span class="cart-icon-wrap">{% include 'includes/shopping_cart_icon.html' %}{% if cart_item_count %}<span class="cart-count">{{ cart_item_count }}</span>{% endif %}</span><span class="bag-label">{% if language == 'en' %}Cart{% else %}購物車{% endif %}{% if cart_item_count %} · {{ cart_item_count }}{% endif %}</span></a></div>
+  </header>
+
+  <main class="detail-page">
+    <p class="breadcrumbs"><a href="{% url 'home' %}">{% if language == 'en' %}Home{% else %}首頁{% endif %}</a><span>/</span><a href="{% url 'product_list' %}?category={{ product.category.slug }}">{% if language == 'en' %}{{ product.category.name_en }}{% else %}{{ product.category.name_zh }}{% endif %}</a><span>/</span><span>{% if language == 'en' %}{{ product.name_en }}{% else %}{{ product.name_zh }}{% endif %}</span></p>
+    <div class="detail-layout">
+      <section class="detail-gallery" aria-label="{% if language == 'en' %}Product images{% else %}商品圖片{% endif %}">
+        <div class="detail-main-image">
+          {% with first_image=product.images.all|first %}
+            {% if first_image %}<img id="main-product-image" src="{{ first_image.image.url }}" alt="{% if language == 'en' %}{{ first_image.alt_text_en|default:product.name_en }}{% else %}{{ first_image.alt_text_zh|default:product.name_zh }}{% endif %}">
+            {% else %}<div class="detail-image-placeholder"><span>SIA</span></div>{% endif %}
+          {% endwith %}
+        </div>
+        {% if product.images.all %}<div class="detail-thumbnails">{% for image in product.images.all %}<button class="thumbnail-button {% if forloop.first %}is-selected{% endif %}" type="button" data-full-image="{{ image.image.url }}" data-alt-zh="{{ image.alt_text_zh|default:product.name_zh }}" data-alt-en="{{ image.alt_text_en|default:product.name_en }}" aria-label="{% if language == 'en' %}View product image {{ forloop.counter }}{% else %}查看商品圖片 {{ forloop.counter }}{% endif %}"><img src="{{ image.image.url }}" alt=""></button>{% endfor %}</div>{% endif %}
+      </section>
+
+      <section class="detail-info">
+        <p class="eyebrow">{% if product.is_new_arrival %}{% if language == 'en' %}NEW ARRIVAL{% else %}新品上市{% endif %}{% elif product.sale_price %}{% if language == 'en' %}SPECIAL PRICE{% else %}限時特價{% endif %}{% else %}{% if language == 'en' %}SOUL IN ARCHIVE SELECTION{% else %}精選單品{% endif %}{% endif %}</p>
+        <h1>{% if language == 'en' %}{{ product.name_en }}{% else %}{{ product.name_zh }}{% endif %}</h1>
+        <p class="detail-category">{% if language == 'en' %}{{ product.category.name_en }}{% else %}{{ product.category.name_zh }}{% endif %}</p>
+        <div class="detail-price">{% if product.sale_price %}<del>NT$ {{ product.price|floatformat:0 }}</del><span>NT$ {{ product.sale_price|floatformat:0 }}</span>{% else %}<span>NT$ {{ product.price|floatformat:0 }}</span>{% endif %}</div>
+        <div class="detail-rule"></div>
+        <div class="detail-description">{% if language == 'en' %}{{ product.description_en|linebreaks }}{% else %}{{ product.description_zh|linebreaks }}{% endif %}</div>
+
+        {% if product.material_zh or product.material_en or product.photo_source_zh or product.photo_source_en or product.fit_notes_zh or product.fit_notes_en %}
+        <section class="product-specs">
+          <h2>{% if language == 'en' %}Product specifications{% else %}商品規格{% endif %}</h2>
+          <dl>
+            {% if product.material_zh or product.material_en %}<div><dt>{% if language == 'en' %}Material / fabric{% else %}材質／布料{% endif %}</dt><dd>{% if language == 'en' %}{{ product.material_en|default:product.material_zh }}{% else %}{{ product.material_zh|default:product.material_en }}{% endif %}</dd></div>{% endif %}
+            {% if product.photo_source_zh or product.photo_source_en %}<div><dt>{% if language == 'en' %}Photo source{% else %}照片來源{% endif %}</dt><dd>{% if language == 'en' %}{{ product.photo_source_en|default:product.photo_source_zh }}{% else %}{{ product.photo_source_zh|default:product.photo_source_en }}{% endif %}</dd></div>{% endif %}
+            {% if product.fit_notes_zh or product.fit_notes_en %}<div><dt>{% if language == 'en' %}Fit notes{% else %}版型說明{% endif %}</dt><dd>{% if language == 'en' %}{{ product.fit_notes_en|default:product.fit_notes_zh }}{% else %}{{ product.fit_notes_zh|default:product.fit_notes_en }}{% endif %}</dd></div>{% endif %}
+          </dl>
+        </section>
+        {% endif %}
+        <details class="size-guide">
+          <summary>{% if language == 'en' %}Size guide &amp; fit notes{% else %}尺寸指南與版型說明{% endif %}</summary>
+          {% include 'includes/size_chart.html' %}
+          {% include 'includes/archive_callout.html' with character=mascot_characters.rue pose_src='images/mascots/cropped/noa_nibbling.png' archive_index='03' note_en='For a comfortable fit, compare the chart with a garment you own and check its care label.' note_zh='可將尺寸表與現有衣物比較，並留意衣物洗滌標籤。' %}
+        </details>
+        <p class="stock-note">{% if product.stock_quantity %}{% if language == 'en' %}{{ product.stock_quantity }} available{% else %}現貨 {{ product.stock_quantity }} 件{% endif %}{% else %}{% if language == 'en' %}Currently sold out{% else %}目前已售完{% endif %}{% endif %}</p>
+        {% if messages %}<div class="message-list">{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+        {% include 'includes/color_swatches.html' %}
+        <form class="add-to-cart-form" method="post" action="{% url 'cart_add' product.slug %}">
+          {% csrf_token %}
+          {% if sizes %}<label class="purchase-option">{% if language == 'en' %}Choose a size{% else %}選擇尺寸{% endif %}<select name="size" required aria-label="{% if language == 'en' %}Choose product size{% else %}選擇商品尺寸{% endif %}"><option value="">{% if language == 'en' %}Select size{% else %}請選擇尺寸{% endif %}</option>{% for size in sizes %}<option value="{{ size }}">{{ size }}</option>{% endfor %}</select></label>{% endif %}
+          {% if colors %}<label class="purchase-option">{% if language == 'en' %}Choose a color{% else %}選擇顏色{% endif %}<select name="color" required aria-label="{% if language == 'en' %}Choose product color{% else %}選擇商品顏色{% endif %}"><option value="">{% if language == 'en' %}Select color{% else %}請選擇顏色{% endif %}</option>{% for color in colors %}<option value="{{ color }}">{{ color }}</option>{% endfor %}</select></label>{% endif %}
+          <label class="purchase-option quantity-option">{% if language == 'en' %}Quantity ({{ product.stock_quantity }} available){% else %}數量（庫存 {{ product.stock_quantity }} 件）{% endif %}<input type="number" name="quantity" min="1" max="{{ product.stock_quantity }}" value="1" required {% if not product.stock_quantity %}disabled{% endif %}></label>
+          <button class="button button-dark add-to-cart-button" type="submit" {% if not product.stock_quantity %}disabled{% endif %}>{% if language == 'en' %}Add to cart{% else %}加入購物車{% endif %}{% include 'includes/shopping_cart_icon.html' with icon_class='add-to-cart-icon' %}</button>
+        </form>
+        <p class="detail-sku">{% if language == 'en' %}Item no.{% else %}商品編號{% endif %} · {{ product.sku }}</p>
+        <a class="back-to-shop" href="{% url 'product_list' %}">← {% if language == 'en' %}Back to all pieces{% else %}返回全部商品{% endif %}</a>
+      </section>
+    </div>
+    <section class="product-reviews">
+      <h2>{% if language == 'en' %}Ratings &amp; reviews{% else %}評分與評論{% endif %}</h2>
+      {% if rating_average %}<p>{% if language == 'en' %}Average rating{% else %}平均評分{% endif %} · {{ rating_average|floatformat:1 }} / 5</p>{% endif %}
+      {% for review in reviews %}
+        <article class="review-entry"><strong>{{ review.rating }} / 5</strong> <small>{{ review.created_at|date:'Y-m-d' }}</small>{% if review.comment %}<p>{{ review.comment|linebreaksbr }}</p>{% endif %}</article>
+      {% empty %}<p>{% if language == 'en' %}No reviews yet.{% else %}目前尚無評論。{% endif %}</p>{% endfor %}
+      {% if user.is_authenticated %}
+      <form method="post" action="{% url 'submit_product_review' product.slug %}" class="checkout-form">
+        {% csrf_token %}
+        {% for field in review_form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+        <button class="button button-dark" type="submit">{% if language == 'en' %}Save review{% else %}儲存評論{% endif %}</button>
+      </form>
+      {% else %}<p><a href="{% url 'login' %}?next={{ request.path|urlencode }}">{% if language == 'en' %}Sign in to review{% else %}登入後即可評論{% endif %}</a></p>{% endif %}
+    </section>
+  </main>
+  {% include 'includes/store_footer.html' %}
+  <script src="{% static 'js/product-gallery.js' %}" defer></script>
+</body>
+</html>

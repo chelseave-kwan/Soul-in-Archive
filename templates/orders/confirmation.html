@@ -1,0 +1,36 @@
+{% load static %}
+<!doctype html>
+<html lang="{% if language == 'en' %}en{% else %}zh-Hant{% endif %}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if language == 'en' %}Order placed{% else %}訂單已成立{% endif %} | {{ store_settings.store_name|default:'Soul in Archive' }}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'images/brand/soul-in-archive-mark.svg' %}"><link rel="stylesheet" href="{% static 'css/style.css' %}?v=17">
+  {% include 'includes/store_theme.html' %}
+</head>
+<body>
+  <div class="announcement">{% if language == 'en' %}Thank you for choosing {{ store_settings.store_name|default:'Soul in Archive' }}{% else %}謝謝你選擇 {{ store_settings.store_name|default:'Soul in Archive' }}{% endif %}</div>
+  <header class="site-header">{% include 'includes/store_brand.html' with brand_class='brand' %}{% include 'includes/store_navigation.html' %}<div class="header-actions">{% include 'includes/language_switch.html' %}{% include 'includes/account_access.html' %}{% include 'includes/cart_header_link.html' %}</div></header>
+  <main class="confirmation-page">
+    <div class="confirmation-mark" aria-hidden="true">✓</div>
+    {% include 'includes/mascot_group.html' with group_class='confirmation-mascots' lineup_src='images/mascots/soul-in-archive-trio.jpg' %}
+    <p class="eyebrow">{% if language == 'en' %}A LOVELY CHOICE{% else %}謝謝你的選擇{% endif %}</p>
+    <h1>{% if language == 'en' %}Thank you, {{ order.customer_name }}.{% else %}謝謝你，{{ order.customer_name }}。{% endif %}</h1>
+    <p class="confirmation-copy">{% if language == 'en' %}Your order has been recorded. We have saved the details below for you.{% else %}訂單已建立，以下是本次訂單資訊。{% endif %}</p>
+    <section class="confirmation-card">
+      <div class="confirmation-order-head"><div><span>{% if language == 'en' %}Order number{% else %}訂單編號{% endif %}</span><strong>{{ order.order_number }}</strong></div><div><span>{% if language == 'en' %}Order status{% else %}訂單狀態{% endif %}</span><strong>{{ status_label }}</strong></div></div>
+      <div class="confirmation-lines">{% for item in order.items.all %}<div><span>{% if language == 'en' %}{{ item.product_name_en }}{% else %}{{ item.product_name_zh }}{% endif %} × {{ item.quantity }}{% if item.size %}<small> · {{ item.size }}</small>{% endif %}{% if item.color %}<small> · {{ item.color }}</small>{% endif %}</span><strong>NT$ {{ item.line_total|floatformat:0 }}</strong></div>{% endfor %}</div>
+      <div class="confirmation-total"><span>{% if language == 'en' %}Subtotal{% else %}商品小計{% endif %}</span><strong>NT$ {{ order.subtotal|floatformat:0 }}</strong></div>
+      <div class="confirmation-total"><span>{% if language == 'en' %}Shipping · {% if order.shipping_method == 'home_delivery' %}Home delivery{% elif order.shipping_method == 'convenience_store' %}Convenience store pickup{% else %}Not recorded{% endif %}{% else %}運費 · {% if order.shipping_method == 'home_delivery' %}宅配{% elif order.shipping_method == 'convenience_store' %}超商取貨{% else %}未記錄{% endif %}{% endif %}</span><strong>NT$ {{ order.shipping_fee|floatformat:0 }}</strong></div>
+      {% include 'includes/order_discount.html' %}
+      <div class="confirmation-total"><span>{% if language == 'en' %}Total{% else %}訂單總額{% endif %}</span><strong>NT$ {{ order.total_amount|floatformat:0 }}</strong></div>
+      <div class="confirmation-contact"><div><span>{% if language == 'en' %}Payment{% else %}付款狀態{% endif %}</span><strong>{{ payment_status_label }}</strong></div><div><span>{% if language == 'en' %}Shipping to{% else %}收件地址{% endif %}</span><strong>{{ order.customer_name }} · {{ order.phone }}<br>{{ order.shipping_address|linebreaksbr }}{% if order.shipping_location_type %}<br>{{ order.get_shipping_location_type_display }}{% endif %}{% if order.shipping_delivery_note %}<br>{% if language == 'en' %}Note: {% else %}備註：{% endif %}{{ order.shipping_delivery_note }}{% endif %}</strong></div><div><span>{% if language == 'en' %}Email{% else %}電子郵件{% endif %}</span><strong>{{ order.email }}</strong></div></div>
+      {% if order.tracking_number %}<div class="tracking-information"><span>{% if language == 'en' %}Shipping tracking{% else %}物流追蹤{% endif %}</span><strong>{% if order.shipping_carrier %}{{ order.shipping_carrier }} · {% endif %}{{ order.tracking_number }}</strong>{% if order.shipped_at %}<small>{% if language == 'en' %}Shipped{% else %}寄出時間{% endif %}: {{ order.shipped_at|date:'Y-m-d H:i' }}</small>{% endif %}</div>{% endif %}
+    </section>
+    <p class="privacy-note">{% if language == 'en' %}For your privacy, this confirmation page is available only in the browser session used to place the order.{% else %}為保護個人資料，此確認頁僅能在建立訂單的瀏覽器工作階段中查看。{% endif %}</p>
+    <a class="button button-dark" href="{% url 'product_list' %}">{% if language == 'en' %}Back to the collection{% else %}返回商品選集{% endif %}<span aria-hidden="true">↗</span></a>
+    <a class="confirmation-status-link" href="{% url 'customer_order_detail' order.order_number %}">{% if language == 'en' %}View order status{% else %}查看訂單進度{% endif %}</a>
+    {% include 'includes/simulated_payment_start.html' %}
+  </main>
+  {% include 'includes/store_footer.html' %}
+</body>
+</html>

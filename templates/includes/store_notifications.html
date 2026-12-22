@@ -1,0 +1,12 @@
+<details class="store-notifications">
+  <summary aria-label="{% if language == 'en' %}Notifications{% else %}通知{% endif %}">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-2 7-2 8h16c0-1-2-1-2-8ZM10 20h4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    {% if store_alert_count %}<span class="notification-count">{{ store_alert_count }}</span>{% endif %}
+  </summary>
+  <div class="notification-panel">
+    <strong>{% if language == 'en' %}Notifications{% else %}通知{% endif %}</strong>
+    {% if store_has_promo_alert %}<p>{% if language == 'en' %}{{ store_settings.promo_alert_en|default:store_settings.promo_alert_zh }}{% else %}{{ store_settings.promo_alert_zh|default:store_settings.promo_alert_en }}{% endif %}</p>{% endif %}
+    {% for alert in store_order_alerts %}<p><a href="{% url 'customer_order_detail' alert.number %}">{% if language == 'en' %}Order{% else %}訂單{% endif %} {{ alert.number|stringformat:'s'|slice:':8'|upper }}</a><br><small>{% if language == 'en' %}{{ alert.status_en }}{% else %}{{ alert.status_zh }}{% endif %}</small></p>{% endfor %}
+    {% if not store_has_promo_alert and not store_order_alerts %}<p>{% if language == 'en' %}No notifications yet.{% else %}目前沒有通知。{% endif %}</p>{% endif %}
+  </div>
+</details>

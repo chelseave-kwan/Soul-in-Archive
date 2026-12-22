@@ -1,0 +1,41 @@
+{% load category_icons %}
+{% with icon=category|category_icon_kind %}
+<svg class="category-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  {% if icon == 'shoes' %}
+    <path d="M9 35c5 1 10-3 13-13l7 8 8 5 13 3c5 1 7 4 7 8H9v-11Z" />
+    <path d="M9 46v5h48v-5M29 30l-4 5m10-2-4 5m10-2-4 5" />
+  {% elif icon == 'bags' %}
+    <path d="M13 24h38l-3 29H16l-3-29Z" />
+    <path d="M22 25v-7a10 10 0 0 1 20 0v7" />
+  {% elif icon == 'tops' %}
+    <path d="M22 13 12 18 5 30l10 5 4-7v24h26V28l4 7 10-5-7-12-10-5c-2 5-5 7-10 7s-8-2-10-7Z" />
+  {% elif icon == 'outerwear' %}
+    <path d="m22 13-10 5-7 12 10 5 4-7v24h26V28l4 7 10-5-7-12-10-5-5 8-5-8-5 8-5-8Z" />
+    <path d="M32 21v31M27 26l5 4 5-4M27 36h1m8 0h1" />
+  {% elif icon == 'bottoms' %}
+    <path d="M17 11h30l4 42H36l-4-23-4 23H13l4-42Z" />
+    <path d="M17 18h30M32 30v23" />
+  {% elif icon == 'skirts' %}
+    <path d="M23 12h18l2 12 10 29H11l10-29 2-12Z" />
+    <path d="M21 24h22M18 42h28" />
+  {% elif icon == 'dresses' %}
+    <path d="M24 11h16l-2 11 7 7 9 24H10l9-24 7-7-2-11Z" />
+    <path d="M25 22c2 3 4 4 7 4s5-1 7-4M18 43h28" />
+  {% elif icon == 'shirts' %}
+    <path d="m23 12 9 7 9-7 10 7-5 12-5-3v24H18V28l-5 3-5-12 10-7 6 12 8-5" />
+    <path d="m23 12 9 13 9-13M32 25v27m0-21h1m-1 8h1m-1 8h1" />
+  {% elif icon == 'accessories' %}
+    <path d="M17 13c0 15 6 24 15 29 9-5 15-14 15-29M17 13c7 5 23 5 30 0" />
+    <path d="m32 39 6 7-6 9-6-9 6-7Z" />
+  {% elif icon == 'sale' %}
+    <path d="m9 18 9-9h26l11 11v26L44 57H18l-9-9V18Z" />
+    <path d="M23 24h.1M41 42h.1M23 43l18-18" />
+  {% elif icon == 'new' %}
+    <path d="M32 7c2 13 6 17 19 19-13 2-17 6-19 19-2-13-6-17-19-19 13-2 17-6 19-19Z" />
+    <path d="M49 42c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9Z" />
+  {% else %}
+    <path d="M32 7c2 13 6 17 19 19-13 2-17 6-19 19-2-13-6-17-19-19 13-2 17-6 19-19Z" />
+    <path d="M49 42c1 6 3 8 9 9-6 1-8 3-9 9-1-6-3-8-9-9 6-1 8-3 9-9Z" />
+  {% endif %}
+</svg>
+{% endwith %}

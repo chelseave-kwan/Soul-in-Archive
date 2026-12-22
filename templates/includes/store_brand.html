@@ -1,0 +1,11 @@
+<a class="{{ brand_class|default:'brand' }}" href="{% url 'home' %}" aria-label="{{ store_settings.store_name|default:'Soul in Archive' }}">
+  {% if store_settings and store_settings.logo and store_settings.use_uploaded_logo %}
+    <img class="brand-logo" src="{{ store_settings.logo.url }}" alt="{{ store_settings.store_name }}">
+  {% else %}
+    <span class="brand-lockup">
+      <svg class="brand-symbol" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M10 53V27c0-12 9-21 22-21s22 9 22 21v26"/><path d="M17 53V28c0-8 6-14 15-14s15 6 15 14v25"/><path d="M20 53h24M22 48c5-4 10-4 15 0M28 47V33l4-4 4 4v14"/><path class="brand-symbol-accent" d="M32 8c-4-5-11-1-7 4 2 2 5 2 7 5 2-3 5-3 7-5 4-5-3-9-7-4Z"/></svg>
+      <span class="brand-name">Soul in Archive</span>
+    </span>
+  {% endif %}
+  <span class="brand-caption">{% if language == 'en' %}DRESS FOR YOURSELF{% else %}為自己而穿{% endif %}</span>
+</a>

@@ -1,0 +1,65 @@
+{% extends "admin/index.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin-dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+  {% if store_dashboard %}
+    <section class="store-dashboard" aria-labelledby="store-dashboard-title">
+      <h2 id="store-dashboard-title">{% if store_dashboard.language == 'en' %}{{ store_admin_name }} · Store summary{% else %}{{ store_admin_name }} · 商店摘要{% endif %}</h2>
+      <p class="store-dashboard-intro">{% if store_dashboard.language == 'en' %}Key totals from the same database used by the customer website.{% else %}以下數據來自顧客網站共用的資料庫。{% endif %}</p>
+      <div class="store-dashboard-cards">
+        <a class="store-dashboard-card" href="{% url 'admin:catalog_product_changelist' %}">
+          <span class="store-dashboard-label">{% if store_dashboard.language == 'en' %}Products · 商品總數{% else %}商品總數 · Products{% endif %}</span>
+          <strong>{{ store_dashboard.product_count }}</strong>
+          <small>{% if store_dashboard.language == 'en' %}{{ store_dashboard.active_product_count }} active{% else %}上架中 {{ store_dashboard.active_product_count }} 件{% endif %}</small>
+        </a>
+        <a class="store-dashboard-card" href="{% url 'admin:catalog_category_changelist' %}">
+          <span class="store-dashboard-label">{% if store_dashboard.language == 'en' %}Categories · 商品分類{% else %}商品分類 · Categories{% endif %}</span>
+          <strong>{{ store_dashboard.category_count }}</strong>
+          <small>{% if store_dashboard.language == 'en' %}Manage customer collections{% else %}管理顧客看到的商品分類{% endif %}</small>
+        </a>
+        <a class="store-dashboard-card" href="{% url 'admin:catalog_customerprofile_changelist' %}">
+          <span class="store-dashboard-label">{% if store_dashboard.language == 'en' %}Customers · 顧客{% else %}顧客 · Customers{% endif %}</span>
+          <strong>{{ store_dashboard.customer_count }}</strong>
+          <small>{% if store_dashboard.language == 'en' %}Registered customer profiles{% else %}已註冊顧客資料{% endif %}</small>
+        </a>
+        <a class="store-dashboard-card" href="{% url 'admin:catalog_order_changelist' %}">
+          <span class="store-dashboard-label">{% if store_dashboard.language == 'en' %}Orders · 訂單總數{% else %}訂單總數 · Orders{% endif %}</span>
+          <strong>{{ store_dashboard.order_count }}</strong>
+          <small>{% if store_dashboard.language == 'en' %}{{ store_dashboard.unpaid_order_count }} unpaid or failed{% else %}待付款或付款失敗 {{ store_dashboard.unpaid_order_count }} 筆{% endif %}</small>
+        </a>
+        <a class="store-dashboard-card" href="{% url 'admin:catalog_payment_changelist' %}">
+          <span class="store-dashboard-label">{% if store_dashboard.language == 'en' %}Payments to review · 待處理付款{% else %}待處理付款 · Payments{% endif %}</span>
+          <strong>{{ store_dashboard.pending_payment_count }}</strong>
+          <small>{% if store_dashboard.language == 'en' %}{{ store_dashboard.failed_payment_count }} failed attempts{% else %}付款失敗 {{ store_dashboard.failed_payment_count }} 筆{% endif %}</small>
+        </a>
+        <a class="store-dashboard-card" href="{% url 'admin:catalog_payment_changelist' %}">
+          <span class="store-dashboard-label">{% if store_dashboard.language == 'en' %}Verified sales · 已驗證銷售額{% else %}已驗證銷售額 · Verified sales{% endif %}</span>
+          <strong>NT$ {{ store_dashboard.verified_paid_sales|floatformat:0 }}</strong>
+          <small>{% if store_dashboard.language == 'en' %}Real provider payments only{% else %}只計算真實付款服務的已驗證款項{% endif %}</small>
+        </a>
+        <a class="store-dashboard-card" href="{% url 'admin:catalog_payment_changelist' %}?provider__exact=simulated">
+          <span class="store-dashboard-label">{% if store_dashboard.language == 'en' %}Simulated test payments · 模擬測試付款{% else %}模擬測試付款 · Simulated payments{% endif %}</span>
+          <strong>NT$ {{ store_dashboard.simulated_paid_total|floatformat:0 }}</strong>
+          <small>{% if store_dashboard.language == 'en' %}Test totals, not store revenue{% else %}測試金額，不是商店實際營收{% endif %}</small>
+        </a>
+        <a class="store-dashboard-card" href="{% url 'admin:catalog_order_changelist' %}?status__exact=shipped">
+          <span class="store-dashboard-label">{% if store_dashboard.language == 'en' %}Shipping follow-up · 配送追蹤{% else %}配送追蹤 · Shipping{% endif %}</span>
+          <strong>{{ store_dashboard.untracked_shipment_count }}</strong>
+          <small>{% if store_dashboard.language == 'en' %}Shipped orders missing a tracking number{% else %}已寄出但尚未填寫追蹤號碼{% endif %}</small>
+        </a>
+      </div>
+      <nav class="store-dashboard-shortcuts" aria-label="{% if store_dashboard.language == 'en' %}Store management shortcuts{% else %}商店管理捷徑{% endif %}">
+        <a href="{% url 'admin:catalog_storesettings_changelist' %}">{% if store_dashboard.language == 'en' %}Store settings and homepage banner{% else %}商店設定與首頁主視覺{% endif %}</a>
+        <a href="{% url 'admin:catalog_customeraddress_changelist' %}">{% if store_dashboard.language == 'en' %}Customer shipping addresses{% else %}顧客收件地址{% endif %}</a>
+        <a href="{% url 'admin:auth_user_changelist' %}">{% if store_dashboard.language == 'en' %}Account access{% else %}會員帳戶管理{% endif %}</a>
+      </nav>
+      <p class="store-dashboard-note">{% if store_dashboard.language == 'en' %}Simulated payment totals are kept separate from verified sales. Payment status is updated by payment records, not edited directly on an order.{% else %}模擬付款金額與已驗證銷售額分開顯示。付款狀態由付款紀錄更新，不在訂單中直接修改。{% endif %}</p>
+    </section>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% load static %}
+<!doctype html>
+<html lang="{% if language == 'en' %}en{% else %}zh-Hant{% endif %}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% if language == 'en' %}Create account{% else %}建立帳戶{% endif %} | {{ store_settings.store_name|default:'Soul in Archive' }}</title><link rel="icon" type="image/svg+xml" href="{% static 'images/brand/soul-in-archive-mark.svg' %}"><link rel="stylesheet" href="{% static 'css/style.css' %}?v=17">{% include 'includes/store_theme.html' %}</head>
+<body>
+  <div class="announcement">{% if language == 'en' %}A little home for your favorite pieces{% else %}為喜歡的日常單品，收藏一個小小空間{% endif %}</div>
+  <header class="site-header">{% include 'includes/store_brand.html' with brand_class='brand' %}{% include 'includes/store_navigation.html' %}<div class="header-actions">{% include 'includes/language_switch.html' %}{% include 'includes/cart_header_link.html' %}</div></header>
+  <main class="account-page">
+    <div class="cart-heading"><p class="eyebrow">{% if language == 'en' %}A LITTLE MORE PERSONAL{% else %}為你珍藏日常{% endif %}</p><h1>{% if language == 'en' %}Create your account{% else %}建立會員帳戶{% endif %}</h1><p>{% if language == 'en' %}Save your shipping details and find your account orders in one place.{% else %}儲存收件資訊，並在同一處查看帳戶訂單。{% endif %}</p></div>
+    <section class="account-panel account-form-panel">
+      <form method="post" class="checkout-form">{% csrf_token %}
+        {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}</div>{% endfor %}
+        {% if form.non_field_errors %}<div class="field-errors">{{ form.non_field_errors }}</div>{% endif %}
+        <p class="privacy-note">{% if language == 'en' %}Your password is stored securely by Django. Choose a password you do not use elsewhere.{% else %}Django 會以安全方式保存密碼。請使用沒有在其他地方使用過的密碼。{% endif %}</p>
+        <button class="button button-dark checkout-submit" type="submit">{% if language == 'en' %}Create account{% else %}建立帳戶{% endif %}<span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="account-help">{% if language == 'en' %}Already have an account? <a href="{% url 'login' %}">Sign in</a>.{% else %}已經有帳戶了嗎？<a href="{% url 'login' %}">登入</a>。{% endif %}</p>
+      <p class="account-help">{% if language == 'en' %}Guest checkout remains available when you shop.{% else %}購物時仍可選擇訪客結帳。{% endif %}</p>
+    </section>
+  </main>
+  {% include 'includes/store_footer.html' %}
+</body></html>

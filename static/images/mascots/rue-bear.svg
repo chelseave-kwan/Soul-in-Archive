@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 270" role="img" aria-labelledby="title desc">
+  <title id="title">Rue the bear</title><desc id="desc">A gentle little bear in a rose cape and ribbon.</desc>
+  <ellipse cx="120" cy="249" rx="65" ry="9" fill="#8f6d60" opacity=".12"/>
+  <path d="M67 176c-10 14-15 37-15 61 20 17 96 17 136 0-1-25-7-47-18-62-25-22-78-22-103 1Z" fill="#ead9ca" stroke="#76584f" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M76 190c13 12 24 17 44 17s37-8 49-18" fill="none" stroke="#c08b88" stroke-width="5" stroke-linecap="round"/>
+  <path d="M112 207c-10 11-10 22 0 31m16-31c10 11 10 22 0 31" fill="none" stroke="#c08b88" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="71" cy="82" r="26" fill="#c99b80" stroke="#76584f" stroke-width="3"/><circle cx="169" cy="82" r="26" fill="#c99b80" stroke="#76584f" stroke-width="3"/>
+  <circle cx="71" cy="82" r="13" fill="#eed8c8"/><circle cx="169" cy="82" r="13" fill="#eed8c8"/>
+  <path d="M54 91c0-39 26-63 66-63s66 24 66 63c0 49-25 76-66 76S54 140 54 91Z" fill="#d6ad91" stroke="#76584f" stroke-width="3"/>
+  <path d="M82 117c3-4 8-4 11 0m54 0c3-4 8-4 11 0" fill="none" stroke="#4b3d38" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="120" cy="130" rx="24" ry="18" fill="#f5e5d7"/><path d="M115 126c0-5 10-5 10 0 0 4-5 7-5 7s-5-3-5-7Z" fill="#76584f"/><path d="M120 134c-5 6-11 6-14 1m14-1c5 6 11 6 14 1" fill="none" stroke="#76584f" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="84" cy="133" rx="10" ry="5" fill="#c98282" opacity=".52"/><ellipse cx="156" cy="133" rx="10" ry="5" fill="#c98282" opacity=".52"/>
+  <path d="M151 53c-2-16 4-25 14-28 1 11-3 19-14 28Zm1-2c10-13 21-13 29-6-8 9-18 11-29 6Z" fill="#bd7e82" stroke="#76584f" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="165" cy="49" r="4" fill="#f7e8d7"/>
+</svg>

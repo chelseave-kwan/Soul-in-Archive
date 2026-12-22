@@ -1,0 +1,8 @@
+{% load static %}
+{% if character %}
+  {% if character.is_active %}
+    <img class="{{ mascot_class }}" src="{% if character.image %}{{ character.image.url }}{% else %}{% static character.default_image %}{% endif %}" alt="{{ character.name }}" title="{% if language == 'en' %}{{ character.message_en }}{% else %}{{ character.message_zh }}{% endif %}" loading="lazy" decoding="async">
+  {% endif %}
+{% else %}
+  <img class="{{ mascot_class }}" src="{% static mascot_src %}" alt="{% if language == 'en' %}{{ mascot_alt_en }}{% else %}{{ mascot_alt_zh }}{% endif %}" loading="lazy" decoding="async">
+{% endif %}
