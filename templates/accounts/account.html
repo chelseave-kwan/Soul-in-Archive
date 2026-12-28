@@ -13,6 +13,7 @@
       <a href="#account-addresses">{% if language == 'en' %}Addresses{% else %}收件地址{% endif %}</a>
       <a href="#vouchers">{% if language == 'en' %}Vouchers{% else %}折價券{% endif %}</a>
       <a href="#account-orders">{% if language == 'en' %}Orders{% else %}訂單{% endif %}</a>
+      <form class="account-menu-logout" method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">{% if language == 'en' %}Log out{% else %}登出{% endif %}</button></form>
     </nav>
     <div class="account-dashboard-grid">
       <section id="account-profile" class="account-panel"><div class="account-section-heading"><div><p class="eyebrow">{% if language == 'en' %}YOUR DETAILS{% else %}個人資料{% endif %}</p><h2>{% if language == 'en' %}Profile{% else %}基本資料{% endif %}</h2></div></div>

@@ -4,7 +4,7 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.utils import timezone
 import re
 
-from .models import CustomerAddress, CustomerProfile, Order, Payment
+from .models import CustomerAddress, CustomerProfile, Order, Payment, ProductReview
 from .taiwan_locations import CITY_CHOICES_EN, CITY_CHOICES_ZH, district_choices, postal_code_for
 
 
@@ -424,10 +424,23 @@ class CustomerAddressForm(forms.ModelForm):
 
 
 class ProductReviewForm(forms.Form):
+    order = forms.ModelChoiceField(queryset=Order.objects.none())
     rating = forms.TypedChoiceField(choices=[(n, str(n)) for n in range(1, 6)], coerce=int)
     comment = forms.CharField(max_length=1000, required=False, widget=forms.Textarea(attrs={'rows': 3}))
 
-    def __init__(self, *args, language='zh-hant', **kwargs):
+    def __init__(self, *args, language='zh-hant', user=None, product=None, **kwargs):
         super().__init__(*args, **kwargs)
+        if user and user.is_authenticated and product:
+            reviewed_orders = ProductReview.objects.filter(
+                user=user, product=product, order__isnull=False,
+            ).values('order_id')
+            self.fields['order'].queryset = Order.objects.filter(
+                customer=user, status=Order.Status.COMPLETED, items__product=product,
+            ).exclude(pk__in=reviewed_orders).distinct()
+        self.fields['order'].label = 'Completed order' if language == 'en' else '已完成訂單'
+        self.fields['order'].empty_label = 'Choose an order' if language == 'en' else '請選擇訂單'
+        self.fields['order'].label_from_instance = lambda order: (
+            f'{order.order_number} · {order.created_at:%Y-%m-%d}'
+        )
         self.fields['rating'].label = 'Rating (1–5)' if language == 'en' else '評分（1–5）'
         self.fields['comment'].label = 'Review (optional)' if language == 'en' else '評論（選填）'

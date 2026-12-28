@@ -10,7 +10,7 @@ from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.db import IntegrityError, transaction
-from django.db.models import Avg, F, Q
+from django.db.models import Avg, F, Q, prefetch_related_objects
 from django.db.models.functions import Coalesce
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -26,6 +26,34 @@ from .taiwan_locations import districts_for_city
 
 
 CART_SESSION_KEY = 'shopping_cart'
+UNPAID_ORDER_EXPIRY = timedelta(minutes=30)
+
+
+def expire_unpaid_orders():
+    """Release checkout reservations on the next store request after expiry."""
+    cutoff = timezone.now() - UNPAID_ORDER_EXPIRY
+    unpaid = (Order.PaymentStatus.UNPAID, Order.PaymentStatus.FAILED)
+    expired_ids = list(Order.objects.filter(
+        status=Order.Status.PENDING, payment_status__in=unpaid, created_at__lte=cutoff,
+    ).values_list('pk', flat=True))
+    for order_id in expired_ids:
+        with transaction.atomic():
+            # Claim the reservation once, even when requests overlap.
+            changed = Order.objects.filter(
+                pk=order_id, status=Order.Status.PENDING, payment_status__in=unpaid,
+                created_at__lte=cutoff,
+            ).update(status=Order.Status.CANCELLED)
+            if not changed:
+                continue
+            quantities = defaultdict(int)
+            for product_id, quantity in OrderItem.objects.filter(order_id=order_id).values_list('product_id', 'quantity'):
+                if product_id:
+                    quantities[product_id] += quantity
+            for product_id, quantity in quantities.items():
+                Product.objects.filter(pk=product_id).update(stock_quantity=F('stock_quantity') + quantity)
+            Payment.objects.filter(order_id=order_id, status=Payment.Status.PENDING).update(
+                status=Payment.Status.FAILED, updated_at=timezone.now(),
+            )
 
 
 class CustomerLoginView(LoginView):
@@ -61,7 +89,7 @@ def customer_register(request):
 def customer_logout(request):
     language = get_store_language(request)
     logout(request)
-    messages.success(request, '你已安全登出。' if language != 'en' else 'You have signed out safely.')
+    messages.success(request, '已成功登出。' if language != 'en' else 'You have signed out successfully.')
     return redirect('home')
 
 
@@ -148,7 +176,10 @@ def customer_account(request):
         'addresses': saved_addresses,
         'saved_address_data': saved_address_data,
         'orders': orders,
-        'vouchers': Voucher.objects.filter(is_active=True).filter(Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now())),
+        'vouchers': Voucher.objects.filter(is_active=True).filter(
+            Q(starts_at__isnull=True) | Q(starts_at__lte=timezone.now()),
+            Q(expires_at__isnull=True) | Q(expires_at__gt=timezone.now()),
+        ),
     })
 
 
@@ -232,7 +263,7 @@ def cart_context(request):
 
     for key, data, product_id, quantity in valid_items:
         product = product_by_id.get(product_id)
-        price = (product.sale_price or product.price) if product else Decimal('0.00')
+        price = (product.sale_price if product.sale_price is not None else product.price) if product else Decimal('0.00')
         line_total = price * quantity
         available = bool(
             product and product.is_active and product.category.is_active
@@ -255,6 +286,7 @@ def cart_context(request):
 
 
 def home(request):
+    expire_unpaid_orders()
     """Show the boutique homepage and the products selected in the admin."""
     language = get_store_language(request)
     context = {
@@ -273,6 +305,7 @@ def home(request):
 
 def product_list(request):
     """Search, filter, and sort the currently available products."""
+    expire_unpaid_orders()
     language = get_store_language(request)
     # An active product belongs in the catalog even when its default stock is 0.
     # The detail page already prevents sold-out items from being added to a cart.
@@ -320,14 +353,12 @@ def product_list(request):
     sort = request.GET.get('sort', 'newest')
     sort_fields = {
         'newest': '-created_at',
-        'price_low': 'sale_price',
-        'price_high': '-sale_price',
         'name': 'name_en',
     }
     products = products.select_related('category').prefetch_related('images')
     if sort in {'price_low', 'price_high'}:
         products = products.annotate(effective_price=Coalesce('sale_price', 'price'))
-        products = products.order_by('effective_price' if sort == 'price_low' else '-effective_price', '-created_at')
+        products = products.order_by('effective_price' if sort == 'price_low' else '-effective_price', '-created_at', '-pk')
     else:
         products = products.order_by(sort_fields.get(sort, '-created_at'))
 
@@ -388,6 +419,7 @@ def guide(request):
 
 
 def product_detail(request, slug):
+    expire_unpaid_orders()
     language = get_store_language(request)
     product = get_object_or_404(
         Product.objects.select_related('category').prefetch_related('images'),
@@ -397,10 +429,8 @@ def product_detail(request, slug):
     )
     sizes = [value.strip() for value in product.sizes.split(',') if value.strip()]
     colors = [value.strip() for value in product.colors.split(',') if value.strip()]
-    own_review = ProductReview.objects.filter(product=product, user=request.user).first() if request.user.is_authenticated else None
-    review_form = ProductReviewForm(language=language, initial={
-        'rating': own_review.rating, 'comment': own_review.comment,
-    } if own_review else None)
+    review_form = ProductReviewForm(language=language, user=request.user, product=product) if request.user.is_authenticated else None
+    can_review = bool(review_form and review_form.fields['order'].queryset.exists())
     rating = product.reviews.aggregate(average=Avg('rating'))
     return render(request, 'catalog/product_detail.html', {
         'language': language,
@@ -409,7 +439,8 @@ def product_detail(request, slug):
         'sizes': sizes,
         'colors': colors,
         'review_form': review_form,
-        'reviews': product.reviews.select_related('user'),
+        'can_review': can_review,
+        'reviews': product.reviews.select_related('user', 'order'),
         'rating_average': rating['average'],
     })
 
@@ -419,19 +450,33 @@ def product_detail(request, slug):
 def submit_product_review(request, slug):
     product = get_object_or_404(Product, slug=slug, is_active=True, category__is_active=True)
     language = get_store_language(request)
-    form = ProductReviewForm(request.POST, language=language)
+    form = ProductReviewForm(request.POST, language=language, user=request.user, product=product)
     if form.is_valid():
-        ProductReview.objects.update_or_create(
-            product=product, user=request.user, defaults=form.cleaned_data,
-        )
-        messages.success(request, 'Review saved.' if language == 'en' else '評論已儲存。')
+        with transaction.atomic():
+            order = Order.objects.select_for_update().filter(
+                pk=form.cleaned_data['order'].pk, customer=request.user, status=Order.Status.COMPLETED,
+            ).first()
+            eligible = order and order.items.filter(product=product).exists()
+            if eligible:
+                _, created = ProductReview.objects.get_or_create(
+                    product=product, user=request.user, order=order,
+                    defaults={'rating': form.cleaned_data['rating'], 'comment': form.cleaned_data['comment']},
+                )
+        if eligible:
+            if created:
+                messages.success(request, 'Review saved.' if language == 'en' else '評論已儲存。')
+            else:
+                messages.info(request, 'This purchase has already been reviewed.' if language == 'en' else '此筆購買紀錄已完成評論。')
+        else:
+            messages.error(request, 'A completed purchase is required to review.' if language == 'en' else '僅能評論已完成訂單中的商品。')
     else:
-        messages.error(request, 'Please check your rating and review.' if language == 'en' else '請確認評分及評論內容。')
+        messages.error(request, 'Please select an eligible completed order and check your review.' if language == 'en' else '請選擇可評論的已完成訂單，並確認評分及評論內容。')
     return redirect('product_detail', slug=slug)
 
 
 @require_POST
 def cart_add(request, slug):
+    expire_unpaid_orders()
     language = get_store_language(request)
     product = get_object_or_404(Product, slug=slug, is_active=True, category__is_active=True)
     if product.stock_quantity < 1:
@@ -548,6 +593,7 @@ class CartStockError(Exception):
 
 
 def checkout(request):
+    expire_unpaid_orders()
     language = get_store_language(request)
     context = cart_context(request)
     if not context['cart_items']:
@@ -626,9 +672,9 @@ def checkout(request):
             with transaction.atomic():
                 current_products = {
                     product.pk: product
-                    for product in Product.objects.filter(
+                    for product in Product.objects.select_for_update().filter(
                         pk__in=quantities_by_product, is_active=True, category__is_active=True
-                    )
+                    ).order_by('pk')
                 }
                 if len(current_products) != len(quantities_by_product):
                     raise CartStockError
@@ -640,7 +686,7 @@ def checkout(request):
                 for item in context['cart_items']:
                     product = current_products[item['product'].pk]
                     item['product'] = product
-                    item['unit_price'] = product.sale_price or product.price
+                    item['unit_price'] = product.sale_price if product.sale_price is not None else product.price
                     subtotal += item['unit_price'] * item['quantity']
 
                 shipping_fee = Order.calculate_shipping_fee(
@@ -748,11 +794,8 @@ def checkout(request):
 
 def order_confirmation(request, order_number):
     language = get_store_language(request)
-    order = get_object_or_404(
-        Order.objects.prefetch_related('items'),
-        order_number=order_number,
-        pk=request.session.get('recent_order_id'),
-    )
+    order = get_authorized_order(request, order_number)
+    prefetch_related_objects([order], 'items')
     status, payment_status = order_status_labels(order, language)
     return render(request, 'orders/confirmation.html', {
         'language': language,
@@ -819,6 +862,7 @@ def get_authorized_order(request, order_number):
 def start_simulated_payment(request, order_number):
     if not settings.DEBUG:
         raise Http404
+    expire_unpaid_orders()
     language = get_store_language(request)
     order = get_authorized_order(request, order_number)
     form = SimulatedPaymentForm(request.POST, language=language)
@@ -856,6 +900,7 @@ def start_simulated_payment(request, order_number):
 def simulated_payment(request, transaction_id):
     if not settings.DEBUG:
         raise Http404
+    expire_unpaid_orders()
     language = get_store_language(request)
     payment = get_object_or_404(Payment.objects.select_related('order'), transaction_id=transaction_id)
     get_authorized_order(request, payment.order.order_number)
@@ -886,6 +931,7 @@ def payment_status_label(status, language):
 def simulate_payment_result(request, transaction_id):
     if not settings.DEBUG:
         raise Http404
+    expire_unpaid_orders()
     language = get_store_language(request)
     payment = get_object_or_404(Payment.objects.select_related('order'), transaction_id=transaction_id)
     order = get_authorized_order(request, payment.order.order_number)
@@ -917,9 +963,9 @@ def simulate_payment_result(request, transaction_id):
 
     result_saved = False
     with transaction.atomic():
-        payment = Payment.objects.select_for_update().select_related('order').get(pk=payment.pk)
         order = Order.objects.select_for_update().get(pk=order.pk)
-        if payment.status == Payment.Status.PENDING and order.status != Order.Status.CANCELLED and order.payment_status not in {
+        payment = Payment.objects.select_for_update().get(pk=payment.pk)
+        if payment.provider == Payment.Provider.SIMULATED and payment.status == Payment.Status.PENDING and order.status != Order.Status.CANCELLED and order.payment_status not in {
             Order.PaymentStatus.PAID, Order.PaymentStatus.REFUNDED,
         }:
             update_fields = ['status', 'updated_at']
@@ -983,6 +1029,7 @@ def order_lookup(request):
 
 
 def customer_order_detail(request, order_number):
+    expire_unpaid_orders()
     language = get_store_language(request)
     order_token = str(order_number)
     authorized_orders = request.session.get('authorized_order_numbers', [])

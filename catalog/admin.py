@@ -18,7 +18,9 @@ admin.site.site_header = 'Soul in Archive | Admin / 管理後台'
 admin.site.site_title = 'Soul in Archive Admin / 管理後台'
 admin.site.index_title = 'Store overview / 商店總覽'
 admin.site.index_template = 'admin/dashboard.html'
+admin.site.index_template = 'admin/dashboard.html'
 
+CustomerAddress._meta.verbose_name_plural = 'Customer addresses'
 
 @admin.register(CustomerProfile)
 class CustomerProfileAdmin(admin.ModelAdmin):
@@ -371,7 +373,7 @@ class PaymentAdmin(admin.ModelAdmin):
 
 @admin.register(Voucher)
 class VoucherAdmin(admin.ModelAdmin):
-    list_display = ('code', 'amount', 'minimum_subtotal', 'is_active', 'expires_at')
+    list_display = ('code', 'discount_type', 'amount', 'minimum_subtotal', 'is_active', 'expires_at')
     list_editable = ('is_active',)
     search_fields = ('code',)
 

@@ -27,6 +27,7 @@
   </header>
 
   <main>
+    {% if messages %}<div class="home-messages message-list" role="status">{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
     <section class="hero{% if store_settings.homepage_video_enabled and store_settings.homepage_video and store_settings.homepage_banner %} hero--film{% endif %}" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow">{% if language == 'en' %}THE EVERYDAY EDIT · 2026{% else %}日常選集 · 2026{% endif %}</p>
@@ -53,7 +54,7 @@
       </div>
       <div class="category-grid">
         {% for category in categories %}
-          <a class="category-tile category-tone-{{ forloop.counter }}" href="{% url 'product_list' %}?category={{ category.slug }}" aria-label="{% if language == 'en' %}Shop {{ category.name_en }}{% else %}選購{{ category.name_zh }}{% endif %}">
+          <a class="category-tile category-tone-{{ forloop.counter }}" href="{% url 'product_list' %}{% if category.slug == 'new-arrivals' %}?new=1{% elif category.slug == 'sale' %}?sale=1{% else %}?category={{ category.slug }}{% endif %}" aria-label="{% if language == 'en' %}Shop {{ category.name_en }}{% else %}選購{{ category.name_zh }}{% endif %}">
             <span class="category-number">0{{ forloop.counter }}</span>
             <span class="category-illustration">{% include 'includes/category_icon.html' with category=category %}</span>
             <span class="category-label">{% if language == 'en' %}{{ category.name_en }}{% else %}{{ category.name_zh }}{% endif %}</span>
@@ -77,7 +78,7 @@
               {% with image=product.images.all|first %}{% if image %}<img class="product-photo" src="{{ image.image.url }}" alt="{% if language == 'en' %}{{ image.alt_text_en|default:product.name_en }}{% else %}{{ image.alt_text_zh|default:product.name_zh }}{% endif %}">{% else %}<span class="product-art-mark">SIA</span>{% endif %}{% endwith %}
               <span class="product-badge">{% if language == 'en' %}NEW{% else %}新品{% endif %}</span>
             </div>
-            <div class="product-meta"><div><h3>{% if language == 'en' %}{{ product.name_en }}{% else %}{{ product.name_zh }}{% endif %}</h3><p>{% if language == 'en' %}{{ product.category.name_en }}{% else %}{{ product.category.name_zh }}{% endif %}</p></div><span class="product-price">{% if product.sale_price %}NT$ {{ product.sale_price|floatformat:0 }}{% else %}NT$ {{ product.price|floatformat:0 }}{% endif %}</span></div>
+            <div class="product-meta"><div><h3>{% if language == 'en' %}{{ product.name_en }}{% else %}{{ product.name_zh }}{% endif %}</h3><p>{% if language == 'en' %}{{ product.category.name_en }}{% else %}{{ product.category.name_zh }}{% endif %}</p></div><span class="product-price">{% if product.sale_price is not None %}NT$ {{ product.sale_price|floatformat:0 }}{% else %}NT$ {{ product.price|floatformat:0 }}{% endif %}</span></div>
             </a>
             {% include 'includes/color_swatches.html' with compact=True %}
           </article>
@@ -133,7 +134,7 @@
               {% with image=product.images.all|first %}{% if image %}<img class="product-photo" src="{{ image.image.url }}" alt="{% if language == 'en' %}{{ image.alt_text_en|default:product.name_en }}{% else %}{{ image.alt_text_zh|default:product.name_zh }}{% endif %}">{% else %}<span class="product-art-mark">SIA</span>{% endif %}{% endwith %}
               <span class="product-badge">{% if language == 'en' %}FAVORITE{% else %}人氣推薦{% endif %}</span>
             </div>
-            <div class="product-meta"><div><h3>{% if language == 'en' %}{{ product.name_en }}{% else %}{{ product.name_zh }}{% endif %}</h3><p>{% if language == 'en' %}{{ product.category.name_en }}{% else %}{{ product.category.name_zh }}{% endif %}</p></div><span class="product-price">{% if product.sale_price %}NT$ {{ product.sale_price|floatformat:0 }}{% else %}NT$ {{ product.price|floatformat:0 }}{% endif %}</span></div>
+            <div class="product-meta"><div><h3>{% if language == 'en' %}{{ product.name_en }}{% else %}{{ product.name_zh }}{% endif %}</h3><p>{% if language == 'en' %}{{ product.category.name_en }}{% else %}{{ product.category.name_zh }}{% endif %}</p></div><span class="product-price">{% if product.sale_price is not None %}NT$ {{ product.sale_price|floatformat:0 }}{% else %}NT$ {{ product.price|floatformat:0 }}{% endif %}</span></div>
             </a>
             {% include 'includes/color_swatches.html' with compact=True %}
           </article>

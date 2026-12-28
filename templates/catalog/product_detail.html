@@ -32,10 +32,10 @@
       </section>
 
       <section class="detail-info">
-        <p class="eyebrow">{% if product.is_new_arrival %}{% if language == 'en' %}NEW ARRIVAL{% else %}新品上市{% endif %}{% elif product.sale_price %}{% if language == 'en' %}SPECIAL PRICE{% else %}限時特價{% endif %}{% else %}{% if language == 'en' %}SOUL IN ARCHIVE SELECTION{% else %}精選單品{% endif %}{% endif %}</p>
+        <p class="eyebrow">{% if product.is_new_arrival %}{% if language == 'en' %}NEW ARRIVAL{% else %}新品上市{% endif %}{% elif product.sale_price is not None %}{% if language == 'en' %}SPECIAL PRICE{% else %}限時特價{% endif %}{% else %}{% if language == 'en' %}SOUL IN ARCHIVE SELECTION{% else %}精選單品{% endif %}{% endif %}</p>
         <h1>{% if language == 'en' %}{{ product.name_en }}{% else %}{{ product.name_zh }}{% endif %}</h1>
         <p class="detail-category">{% if language == 'en' %}{{ product.category.name_en }}{% else %}{{ product.category.name_zh }}{% endif %}</p>
-        <div class="detail-price">{% if product.sale_price %}<del>NT$ {{ product.price|floatformat:0 }}</del><span>NT$ {{ product.sale_price|floatformat:0 }}</span>{% else %}<span>NT$ {{ product.price|floatformat:0 }}</span>{% endif %}</div>
+        <div class="detail-price">{% if product.sale_price is not None %}<del>NT$ {{ product.price|floatformat:0 }}</del><span>NT$ {{ product.sale_price|floatformat:0 }}</span>{% else %}<span>NT$ {{ product.price|floatformat:0 }}</span>{% endif %}</div>
         <div class="detail-rule"></div>
         <div class="detail-description">{% if language == 'en' %}{{ product.description_en|linebreaks }}{% else %}{{ product.description_zh|linebreaks }}{% endif %}</div>
 
@@ -72,14 +72,24 @@
       <h2>{% if language == 'en' %}Ratings &amp; reviews{% else %}評分與評論{% endif %}</h2>
       {% if rating_average %}<p>{% if language == 'en' %}Average rating{% else %}平均評分{% endif %} · {{ rating_average|floatformat:1 }} / 5</p>{% endif %}
       {% for review in reviews %}
-        <article class="review-entry"><strong>{{ review.rating }} / 5</strong> <small>{{ review.created_at|date:'Y-m-d' }}</small>{% if review.comment %}<p>{{ review.comment|linebreaksbr }}</p>{% endif %}</article>
+        <article class="review-entry">
+          <strong>{% if review.order_id %}{{ review.order.customer_name }}{% else %}{{ review.user.get_full_name|default:review.user.username }}{% endif %}</strong>
+          <span aria-label="{% if language == 'en' %}{{ review.rating }} out of 5 stars{% else %}{{ review.rating }} 顆星，共 5 顆{% endif %}">
+            {% for star in "12345" %}<span aria-hidden="true">{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}</span>{% endfor %}
+          </span>
+          <small>{{ review.created_at|date:'Y-m-d' }}</small>
+          {% if review.order_id %}<small>{% if language == 'en' %}Verified purchase{% else %}已驗證購買{% endif %}</small>{% endif %}
+          {% if review.comment %}<p>{{ review.comment|linebreaksbr }}</p>{% endif %}
+        </article>
       {% empty %}<p>{% if language == 'en' %}No reviews yet.{% else %}目前尚無評論。{% endif %}</p>{% endfor %}
-      {% if user.is_authenticated %}
+      {% if can_review %}
       <form method="post" action="{% url 'submit_product_review' product.slug %}" class="checkout-form">
         {% csrf_token %}
         {% for field in review_form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
         <button class="button button-dark" type="submit">{% if language == 'en' %}Save review{% else %}儲存評論{% endif %}</button>
       </form>
+      {% elif user.is_authenticated %}
+      <p>{% if language == 'en' %}Only completed purchases without a review can be reviewed.{% else %}僅可評論已完成訂單中尚未評論的商品。{% endif %}</p>
       {% else %}<p><a href="{% url 'login' %}?next={{ request.path|urlencode }}">{% if language == 'en' %}Sign in to review{% else %}登入後即可評論{% endif %}</a></p>{% endif %}
     </section>
   </main>

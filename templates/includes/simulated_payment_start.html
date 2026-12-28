@@ -3,7 +3,10 @@
     <section class="simulated-payment-callout" aria-labelledby="payment-mode-title">
       <p class="eyebrow">{% if language == 'en' %}PAYMENT OPTIONS{% else %}付款方式{% endif %}</p>
       <h2 id="payment-mode-title">{% if language == 'en' %}Payment Mode Notice{% else %}付款模式說明{% endif %}</h2>
+      {% if store_simulation_enabled %}
       <p class="payment-mode-notice">{% if language == 'en' %}This store is currently using simulated payments for demonstration purposes. No real money will be charged.{% else %}本商店目前使用示範用的模擬付款，不會收取任何真實款項。{% endif %}</p>
+      {% endif %}
+      {% if store_simulation_enabled %}
       <div class="payment-choice-grid">
         <div class="payment-choice payment-choice-active">
           <p class="payment-choice-label">{% if language == 'en' %}Option A · Demo{% else %}選項 A · 示範{% endif %}</p>
@@ -28,6 +31,9 @@
           <span class="payment-unavailable-badge">{% if language == 'en' %}Coming Soon{% else %}即將推出{% endif %}</span>
         </div>
       </div>
+      {% else %}
+      <p>{% if language == 'en' %}Payment is currently unavailable.{% else %}目前無法進行付款。{% endif %}</p>
+      {% endif %}
     </section>
   {% endif %}
 {% endif %}

@@ -38,7 +38,7 @@
         {% if discount %}<div class="checkout-total"><span>{% if language == 'en' %}Voucher discount{% else %}折價券折抵{% endif %}</span><strong>− NT$ {{ discount|floatformat:0 }}</strong></div>{% endif %}
         <div class="checkout-total"><span>{% if language == 'en' %}Shipping{% else %}運費{% endif %}</span><strong id="shipping-fee-value">NT$ {{ shipping_fee|floatformat:0 }}</strong></div>
         <div class="checkout-total order-grand-total"><span>{% if language == 'en' %}Total{% else %}訂單總額{% endif %}</span><strong id="order-total-value">NT$ {{ order_total|floatformat:0 }}</strong></div>
-        <p>{% if language == 'en' %}Prototype rates: home delivery NT$100, convenience store pickup NT$60. Shipping is free for orders of NT$2,000 or more. Payment is not processed online; orders remain unpaid.{% else %}目前為測試運費：宅配 NT$100、超商取貨 NT$60；商品滿 NT$2,000 免運。網站尚未處理線上付款，訂單會維持待付款。{% endif %}</p>
+        <p>{% if language == 'en' %}Prototype rates: home delivery NT$100, convenience store pickup NT$60. Shipping is free for orders of NT$2,000 or more. Payment is simulated only in development mode.{% else %}目前為測試運費：宅配 NT$100、超商取貨 NT$60；商品滿 NT$2,000 免運。開發模式僅提供模擬付款。{% endif %}</p>
       </aside>
     </div>
   </main>

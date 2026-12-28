@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.conf import settings
 from django.db.models import Sum
 from django.urls import reverse
 
@@ -65,6 +66,7 @@ def storefront_settings(request):
     floating = [character for character in characters if character.is_active
                 and character.position != MascotCharacter.Position.INLINE]
     return {
+        'store_simulation_enabled': settings.DEBUG,
         'store_settings': store,
         'store_order_alerts': order_alerts,
         'store_has_promo_alert': promo_alert,

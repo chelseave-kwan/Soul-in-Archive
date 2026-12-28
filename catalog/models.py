@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 from urllib.parse import urlparse
 
 from django.core.exceptions import ValidationError
@@ -388,6 +388,8 @@ class CustomerAddress(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = 'Customer address'
+        verbose_name_plural = 'Customer addresses'
         ordering = ['-is_default', '-created_at']
         constraints = [
             models.UniqueConstraint(
@@ -405,10 +407,20 @@ class CustomerAddress(models.Model):
 
 
 class Voucher(models.Model):
+    class DiscountType(models.TextChoices):
+        FIXED = 'fixed', '固定金額 / Fixed (NT$)'
+        PERCENT = 'percent', '百分比 / Percent (%)'
     code = models.CharField('折扣碼 / Code', max_length=40, unique=True)
-    amount = models.DecimalField('折抵金額 / Discount (NT$)', max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))])
+    discount_type = models.CharField(
+        '折扣類型 / Discount type',
+        max_length=10,
+        choices=DiscountType.choices,
+        default=DiscountType.FIXED,
+    )
+    amount = models.DecimalField('折抵金額 / Discount (NT$ or %)', max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal('0.01'))])
     minimum_subtotal = models.DecimalField('最低商品小計 / Minimum subtotal', max_digits=10, decimal_places=2, default=Decimal('0'), validators=[MinValueValidator(0)])
     is_active = models.BooleanField('啟用 / Active', default=True)
+    starts_at = models.DateTimeField('開始時間 / Starts at', null=True, blank=True)
     expires_at = models.DateTimeField('到期時間 / Expires at', null=True, blank=True)
 
     class Meta:
@@ -422,11 +434,21 @@ class Voucher(models.Model):
     def clean(self):
         super().clean()
         self.code = self.code.strip().upper()
+        if self.starts_at and self.expires_at and self.expires_at <= self.starts_at:
+            raise ValidationError({'expires_at': '到期時間需晚於開始時間。 / Expiry must be after start time.'})
 
     def discount_for(self, subtotal, now):
-        if not self.is_active or (self.expires_at and self.expires_at <= now) or subtotal < self.minimum_subtotal:
+        not_started = self.starts_at and now < self.starts_at
+        expired = self.expires_at and self.expires_at <= now
+        if not self.is_active or not_started or expired or subtotal < self.minimum_subtotal or subtotal <= 0:
             return Decimal('0.00')
-        return min(max(self.amount, Decimal('0.00')), subtotal)
+        value = max(self.amount, Decimal('0.00'))
+        if self.discount_type == self.DiscountType.PERCENT:
+            pct = min(value, Decimal('100.00'))
+            discount = subtotal * pct / Decimal('100')
+        else:
+            discount = value
+        return min(discount, subtotal).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
 
     def __str__(self):
         return self.code
@@ -435,13 +457,19 @@ class Voucher(models.Model):
 class ProductReview(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='reviews')
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='product_reviews')
+    order = models.ForeignKey(
+        'Order', on_delete=models.SET_NULL, null=True, blank=True, related_name='product_reviews',
+        verbose_name='購買訂單 / Purchase order',
+    )
     rating = models.PositiveSmallIntegerField('評分 / Rating', choices=[(n, str(n)) for n in range(1, 6)])
     comment = models.TextField('評論 / Review', max_length=1000, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['-created_at']
-        constraints = [models.UniqueConstraint(fields=['product', 'user'], name='one_review_per_product_user')]
+        constraints = [
+            models.UniqueConstraint(fields=['product', 'user', 'order'], name='one_review_per_product_user_order'),
+        ]
         verbose_name = '商品評論 Product review'
         verbose_name_plural = '商品評論 Product reviews'
 
