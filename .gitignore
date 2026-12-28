@@ -12,3 +12,4 @@ staticfiles/
 backups/
 *.log
 .DS_Store
+venv/
